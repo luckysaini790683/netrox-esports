@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NETROX ESPORTS</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:#f3f5f8;color:#111827;min-height:100vh}
+    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#e8eef7,#f3f5f8)}
+    .card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 10px 28px rgba(15,23,42,.08)}
+    .logo{width:52px;height:52px;background:#2563eb;color:#fff;font-weight:900;font-size:20px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+    .title{text-align:center;font-size:20px;font-weight:800}.sub{text-align:center;font-size:12px;color:#6b7280;margin-bottom:16px}
+    .tabs{display:flex;background:#f1f5f9;border-radius:10px;padding:4px;margin-bottom:14px}
+    .tab{flex:1;padding:8px;border:none;background:transparent;color:#64748b;font-weight:700;font-size:13px;border-radius:8px;cursor:pointer}
+    .tab.active{background:#2563eb;color:#fff}
+    .grp{margin-bottom:11px}.grp label{display:block;font-size:12px;font-weight:600;color:#4b5563;margin-bottom:4px}
+    .grp input{width:100%;padding:10px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;outline:none}
+    .btn{width:100%;padding:12px;background:#2563eb;border:none;border-radius:11px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+    .btn-sec{width:100%;padding:10px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:11px;color:#111827;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px}
+    .link{display:block;text-align:right;font-size:12px;font-weight:700;color:#2563eb;background:none;border:none;margin:-2px 0 10px auto;cursor:pointer}
+    .msg{margin-top:9px;font-size:12px;text-align:center;color:#dc2626;min-height:16px}
+    .notice{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:11px;border-radius:10px;font-size:12px;margin:10px 0;line-height:1.4}
+    #ban-screen{display:none;position:fixed;inset:0;background:#0f172a;color:#fff;z-index:9999;align-items:center;justify-content:center;padding:20px;text-align:center}
+    .ban-card{max-width:380px;width:100%;background:#1e293b;border:1px solid #ef4444;border-radius:18px;padding:24px 18px}
+    .ban-title{font-size:20px;font-weight:900;color:#f87171;margin-bottom:10px}
+    .ban-txt{font-size:13px;color:#e2e8f0;line-height:1.5;margin-bottom:14px}
+    .ban-num{background:#0f172a;border:1px dashed #38bdf8;color:#38bdf8;padding:10px;border-radius:10px;font-weight:900;font-size:15px;margin-bottom:16px}
+    #app{display:none;padding-bottom:80px;max-width:520px;margin:0 auto}
+    .top{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:#f3f5f8;position:sticky;top:0;z-index:50}
+    .u-left{display:flex;align-items:center;gap:10px}
+    .av{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center;font-weight:900;color:#2563eb}
+    .pill{background:#fff;border:1px solid #e5e7eb;padding:6px 12px;border-radius:99px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;cursor:pointer}
+    .top-banner-box{margin:4px 16px 14px;border-radius:16px;overflow:hidden;background:transparent;box-shadow:0 8px 18px rgba(15,23,42,.16)}
+    .top-banner-box img{width:100%;height:205px;object-fit:cover;object-position:center;transform:scale(1.06);display:block}
+    .sec{text-align:center;margin:10px 0}.sec h2{font-size:16px;font-weight:800}.sec p{font-size:12px;color:#6b7280}
+    .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 14px}
+    .cbox{background:#fff;border-radius:14px;padding:14px 6px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.05);cursor:pointer;border:2px solid transparent;font-size:13px;font-weight:700}
+    .pcard{position:relative;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.05);cursor:pointer;border:2px solid transparent;transition:transform .1s}
+    .pcard:active{transform:scale(.96);border-color:#2563eb}
+    .part{position:relative;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;color:#fff;font-weight:900;font-size:12px;overflow:hidden}
+    .part img.m-img{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+    .bg1{background:radial-gradient(circle,#0284c7,#1e1b4b)}.bg2{background:radial-gradient(circle,#7e22ce,#1e1b4b)}.bg3{background:radial-gradient(circle,#ca8a04,#422006)}
+    .pfoot{padding:6px 4px;text-align:center;font-size:10px;font-weight:800}
+        .mode-hdr{background:#181e36;color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:80}
+    .mode-hdr-top{display:flex;align-items:center;gap:14px;padding-bottom:14px}
+    .back-circ{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);border:none;color:#fff;font-size:17px;font-weight:900;cursor:pointer;flex-shrink:0}
+    .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+    .mtab{background:none;border:none;color:#94a3b8;font-size:12px;font-weight:800;padding:10px 4px;border-bottom:3px solid transparent;cursor:pointer}
+    .mtab.active{color:#f59e0b;border-bottom-color:#f59e0b}
+    .tcard{background:#fff;border-radius:16px;overflow:hidden;margin:14px 16px;box-shadow:0 6px 18px rgba(15,23,42,.08)}
+    .tbanner{background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 55%,#0284c7 100%);padding:16px;color:#fff;cursor:pointer}
+    .tbanner-tag{font-size:10px;font-weight:800;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:5px;display:inline-block;margin-bottom:6px}
+    .tbanner h3{font-size:18px;font-weight:900;text-transform:uppercase}
+    .tbanner-rules{font-size:11px;color:#e0f2fe;margin-top:6px;line-height:1.45}
+    .tbody{padding:14px}.trow-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .tbadge-ico{width:38px;height:38px;border-radius:50%;background:#181e36;color:#38bdf8;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+    .tstats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:8px 0;border-top:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;margin-bottom:10px}
+    .ts-lbl{font-size:10px;font-weight:700;color:#6b7280}.ts-val{font-size:14px;font-weight:800;margin-top:3px}
+    .tfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+    .prog-wrap{flex:1}.prog-bar{height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:5px}.prog-fill{height:100%;background:#6366f1}
+    .jbtn{padding:10px 14px;border:none;border-radius:9px;font-size:11.5px;font-weight:800;color:#fff;background:#2563eb;cursor:pointer;flex-shrink:0}
+    .jbtn.joined{background:#16a34a}.jbtn.mates{background:#0284c7}.jbtn.closed{background:#64748b}
+    #v-detail{display:none;background:#f8fafc;min-height:100vh}
+    .det-hdr{background:#181e36;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:90}
+    .det-banner{width:100%;max-height:240px;object-fit:cover;display:block;background:#090d1a}
+    .det-tabs{display:grid;grid-template-columns:1fr 1fr;background:#0284c7;color:#fff}
+    .det-tabs.single-col{grid-template-columns:1fr}
+    .dtab{background:none;border:none;color:rgba(255,255,255,.78);padding:11px 6px;font-size:12.5px;font-weight:800;cursor:pointer;border-bottom:3px solid transparent}
+    .dtab.active{color:#fff;border-bottom-color:#fff;background:rgba(0,0,0,.12)}
+    .det-body{padding:14px}
+    .det-title{font-size:16px;font-weight:900;color:#0284c7;margin-bottom:10px;text-transform:uppercase}
+    .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .info-pill{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:8px 11px;font-size:12.5px;font-weight:800;color:#1e293b;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+    .prize-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:800;color:#111827;line-height:1.55;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.04);white-space:pre-line}
+    .r-block{margin-top:12px;padding-bottom:10px;border-bottom:2px solid #0f172a}
+    .r-hd{font-size:13.5px;font-weight:900;color:#0f172a;margin-bottom:6px;text-transform:uppercase}
+    .r-ul{padding-left:18px;font-size:12.5px;font-weight:600;color:#111827;line-height:1.6}
+    .r-ul ul{padding-left:16px;list-style-type:circle}
+    .r-end{text-align:center;font-size:15px;font-weight:900;color:#0f172a;margin-top:14px;padding-bottom:10px}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:center;justify-content:center;padding:18px}
+    .modal-box{background:#fff;width:100%;max-width:390px;border-radius:18px;padding:20px;max-height:88vh;overflow-y:auto}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0;max-width:520px;margin:0 auto;z-index:100}
+    .nbtn{background:none;border:none;color:#6b7280;font-size:11px;font-weight:700;cursor:pointer}.nbtn.active{color:#2563eb}
+    .page{display:none;padding:16px}.wcard{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+    .wal-hero{background:linear-gradient(135deg,#6d28d9,#4f46e5,#4338ca);border-radius:18px;padding:18px 14px;color:#fff;text-align:center;box-shadow:0 10px 24px rgba(79,70,229,.22);margin-bottom:16px}
+    .wal-hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .wal-hero-title{font-size:16px;font-weight:800;flex:1;text-align:center;margin-right:34px}
+    .wal-total{font-size:28px;font-weight:900;letter-spacing:.3px}
+    .wal-total-lbl{font-size:11px;font-weight:700;opacity:.88;margin-top:2px;margin-bottom:14px;letter-spacing:.6px}
+    .wal-sub-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .wal-sub-box{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 6px}
+    .wal-sub-val{font-size:16px;font-weight:900}
+    .wal-sub-lbl{font-size:11px;font-weight:700;opacity:.92;margin-top:2px}
+    .wal-act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+    .wal-act-btn{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 6px;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.04)}
+    .wal-act-ico{width:38px;height:38px;border-radius:10px;background:#ede9fe;color:#5b21b6;display:flex;align-items:center;justify-content:center;margin:0 auto 7px;font-size:17px;font-weight:900}
+    .wal-act-lbl{font-size:12px;font-weight:800;color:#111827}
+    .pack-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 3px 10px rgba(0,0,0,.04)}
+    .pack-left{display:flex;align-items:center;gap:10px}
+    .pack-ico{width:36px;height:36px;border-radius:50%;background:#fef3c7;border:1px solid #f59e0b;color:#b45309;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+    .pack-title{font-size:13.5px;font-weight:900;color:#111827}
+    .pack-sub{font-size:11.5px;font-weight:700;color:#16a34a;margin-top:2px}
+    .pack-btn{background:#6d28d9;color:#fff;border:none;border-radius:99px;padding:8px 18px;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0}
+    .pack-btn.sel{background:#16a34a}
+  </style>
+</head>
+<body>
+  <div id="ban-screen">
+    <div class="ban-card">
+      <div class="ban-title">YOUR ACCOUNT IS SUSPENDED</div>
+      <div class="ban-txt">For help go and meet to customer service</div>
+      <div class="ban-num">Customer Service: 7906837332</div>
+      <button type="button" id="btn-ban-logout" class="btn" style="background:#dc2626">LOGOUT</button>
+    </div>
+  </div>
+
+  <div id="auth-screen" class="auth-wrap">
+    <div class="card">
+      <div class="logo">NX</div>
+      <div class="title">NETROX ESPORTS</div>
+      <div class="sub">Official Free Fire Tournaments</div>
+      <div id="box-login">
+        <div class="tabs">
+          <button type="button" id="t-login" class="tab active">Login</button>
+          <button type="button" id="t-signup" class="tab">Sign Up</button>
+        </div>
+        <form id="auth-form">
+          <div class="grp" id="g-name" style="display:none"><label>Your Name</label><input type="text" id="in-name" placeholder="Enter your name" /></div>
+          <div class="grp"><label>Gmail Address</label><input type="email" id="in-email" placeholder="Enter your Gmail" required /></div>
+          <div id="pass-err-top" style="display:none;color:#dc2626;font-size:12px;font-weight:800;margin-bottom:5px">Pass is invalid</div>
+          <div class="grp"><label>Password</label><input type="password" id="in-pass" placeholder="Minimum 6 characters" required /></div>
+          <button type="button" class="link" id="btn-forgot-open">Forgot Password?</button>
+          <button type="submit" id="btn-sub" class="btn">LOGIN</button>
+          <div id="msg-auth" class="msg"></div>
+        </form>
+      </div>
+      <div id="box-forgot" style="display:none">
+        <h3 style="font-size:16px;text-align:center;margin-bottom:10px">Reset Password via Gmail</h3>
+        <div class="grp"><label>Registered Gmail</label><input type="email" id="f-email" placeholder="Enter your Gmail" /></div>
+        <button type="button" id="btn-otp" class="btn">SEND OTP / LINK TO GMAIL</button>
+        <div id="otp-done" style="display:none">
+          <div class="notice"><b>OTP / Reset Link is on your Gmail!</b><br>Open Gmail to change password, or skip below.</div>
+          <button type="button" class="btn" style="background:#16a34a" id="btn-forgot-done">I CHANGED PASSWORD → LOGIN</button>
+          <button type="button" class="btn-sec" id="btn-forgot-skip">SKIP & GO TO LOGIN</button>
+        </div>
+        <button type="button" class="btn-sec" id="btn-forgot-back">← Back to Login</button>
+        <div id="msg-forgot" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    <div class="top" id="main-top-bar">
+      <div class="u-left"><div class="av" id="av-let">N</div><div><div style="font-size:11px;color:#6b7280">Welcome,</div><div style="font-size:15px;font-weight:800" id="u-name">Player</div></div></div>
+      <div class="pill" onclick="goTab('wallet')">₹ <span id="u-bal">0</span></div>
+    </div>
+
+    <div id="v-home">
+      <div class="top-banner-box">
+        <img src="top-banner.png" alt="" onerror="this.style.display='none'" />
+      </div>
+      <div class="sec"><h2>My Contests</h2><p>Your Tournament Journey</p></div>
+      <div class="row3">
+        <div class="cbox" onclick="openContest('ONGOING')">▶<br>Ongoing</div>
+        <div class="cbox" onclick="openContest('UPCOMING')">🕒<br>Upcoming</div>
+        <div class="cbox" onclick="openContest('RESULTS')">🏆<br>Results</div>
+      </div>
+      <div class="sec"><h2>Esport Games</h2><p>Select your mode</p></div>
+      <div class="row3" id="modes-grid">
+        <div class="pcard" onclick="openMode('FULL MAP')"><div class="part bg1"><img class="m-img" src="full-map.jpg" alt="" style="object-fit:cover;object-position:center top" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">🗺️</div><div>FULL MAP</div></div></div><div class="pfoot">FULL MAP</div></div>
+        <div class="pcard" onclick="openMode('CS 1V1')"><div class="part bg2"><img class="m-img" src="cs-1v1.jpg" alt="" style="object-fit:cover;object-position:center 25%" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">⚡</div><div>CS 1V1</div></div></div><div class="pfoot">CS 1V1</div></div>
+        <div class="pcard" onclick="openMode('LW 1V1')"><div class="part bg3"><img class="m-img" src="lw-1v1.jpg" alt="" style="object-fit:cover;object-position:center 35%" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">🐺</div><div>LW 1V1</div></div></div><div class="pfoot">LW 1V1</div></div>
+        <div class="pcard" onclick="openMode('FF SQUAD')"><div class="part bg1"><img class="m-img" src="ff-squad.jpg" alt="" style="object-fit:cover;object-position:center 35%" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">🛡️</div><div>FF SQUAD</div></div></div><div class="pfoot">FF SQUAD</div></div>
+        <div class="pcard" onclick="openMode('CS 1V1 HEAD')"><div class="part bg2"><img class="m-img" src="cs-1v1-head.jpg" alt="" style="object-fit:cover;object-position:center top" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">🎯</div><div>CS 1V1 HEAD</div></div></div><div class="pfoot">CS 1V1 HEAD</div></div>
+        <div class="pcard" onclick="openMode('LW HEAD')"><div class="part bg3"><img class="m-img" src="lw-head.jpg" alt="" style="object-fit:cover;object-position:center 20%" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">💀</div><div>LW HEAD</div></div></div><div class="pfoot">LW HEAD</div></div>
+        <div class="pcard" onclick="openMode('BR SURVIVAL')"><div class="part bg1"><img class="m-img" src="br-survival.jpg" alt="" style="object-fit:cover;object-position:center 20%" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">🔥</div><div>BR SURVIVAL</div></div></div><div class="pfoot">BR SURVIVAL</div></div>
+        <div class="pcard" onclick="openMode('CS 2V2')"><div class="part bg2"><img class="m-img" src="cs-2v2.jpg" alt="" style="object-fit:cover;object-position:center 25%" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">⚔️</div><div>CS 2V2</div></div></div><div class="pfoot">CS 2V2</div></div>
+        <div class="pcard" onclick="openMode('LW 2V2')"><div class="part bg3"><img class="m-img" src="lw-2v2.jpg" alt="" style="object-fit:cover;object-position:center top" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">💥</div><div>LW 2V2</div></div></div><div class="pfoot">LW 2V2</div></div>
+        <div class="pcard" onclick="openMode('SUNDAY SPECIAL')"><div class="part bg1"><img class="m-img" src="sunday-special.jpg" alt="" style="object-fit:cover;object-position:center top" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">👑</div><div>SUNDAY SPECIAL</div></div></div><div class="pfoot">SUNDAY SPECIAL</div></div>
+        <div class="pcard" onclick="openMode('CS 2V2 HEAD')"><div class="part bg2"><img class="m-img" src="cs-2v2-head.jpg" alt="" style="object-fit:cover;object-position:center top" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">🎯</div><div>CS 2V2 HEAD</div></div></div><div class="pfoot">CS 2V2 HEAD</div></div>
+        <div class="pcard" onclick="openMode('CS 4V4')"><div class="part bg3"><img class="m-img" src="cs-4v4.jpg" alt="" style="object-fit:cover;object-position:center top" onload="this.nextElementSibling.style.opacity='0'" onerror="this.remove()" /><div style="position:relative;z-index:2;text-align:center"><div style="font-size:20px">🏆</div><div>CS 4V4</div></div></div><div class="pfoot">CS 4V4</div></div>
+      </div>
+    </div>
+        <div id="v-mode" style="display:none">
+      <div class="mode-hdr"><div class="mode-hdr-top"><button type="button" class="back-circ" onclick="goTab('home')">←</button><h2 id="mode-title" style="font-size:17px;font-weight:800">FULL MAP</h2></div><div class="mode-tabs"><button type="button" class="mtab active" id="mt-UPCOMING" onclick="setMTab('UPCOMING')">UPCOMING</button><button type="button" class="mtab" id="mt-ONGOING" onclick="setMTab('ONGOING')">ONGOING</button><button type="button" class="mtab" id="mt-RESULTS" onclick="setMTab('RESULTS')">RESULTS</button></div></div>
+      <div id="m-list"></div>
+    </div>
+
+    <div id="v-detail">
+      <div class="det-hdr"><button type="button" class="back-circ" onclick="closeDetail()">←</button><div id="det-hdr-txt" style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">MATCH DETAILS</div></div>
+      <img id="det-banner-img" class="det-banner" src="match-banner.png" alt="" onerror="this.style.display='none'" />
+      <div class="det-tabs" id="det-tabs-bar"><button type="button" class="dtab active" id="dt-desc" onclick="switchDetTab('desc')">DESCRIPTION</button><button type="button" class="dtab" id="dt-members" onclick="switchDetTab('members')">JOINED MEMBER</button></div>
+      <div class="det-body" id="det-content"></div>
+    </div>
+
+    <div id="v-rank" class="page"><div class="sec"><h2>Leaderboard</h2></div><div id="lb-list"></div></div>
+    <div id="v-offers" class="page"><div class="sec"><h2>Offers</h2></div><div class="wcard"><b>Welcome Bonus</b><p style="font-size:13px;color:#4b5563;margin-top:4px">Join daily Free Entry scrims and win real cash!</p></div></div>
+
+    <div id="v-wallet" class="page">
+      <div class="wal-hero">
+        <div class="wal-hero-top"><button type="button" class="back-circ" onclick="goTab('home')">←</button><div class="wal-hero-title">My Wallet</div></div>
+        <div class="wal-total">₹<span id="w-bal">0</span></div><div class="wal-total-lbl">TOTAL BALANCE</div>
+        <div class="wal-sub-grid"><div class="wal-sub-box"><div class="wal-sub-val">₹<span id="w-dep-bal">0</span></div><div class="wal-sub-lbl">Deposited</div></div><div class="wal-sub-box"><div class="wal-sub-val">₹<span id="w-win-bal">0</span></div><div class="wal-sub-lbl">Winning</div></div></div>
+      </div>
+      <div style="font-size:15px;font-weight:900;color:#111827;margin-bottom:4px">My Wallet</div>
+      <div class="wal-act-grid">
+        <div class="wal-act-btn" onclick="openSubWallet('add')"><div class="wal-act-ico">💳</div><div class="wal-act-lbl">Add Money</div></div>
+        <div class="wal-act-btn" onclick="openSubWallet('withdraw')"><div class="wal-act-ico">💳</div><div class="wal-act-lbl">Withdraw</div></div>
+        <div class="wal-act-btn" onclick="openSubWallet('tx')"><div class="wal-act-ico">💳</div><div class="wal-act-lbl">Transactions</div></div>
+      </div>
+    </div>
+
+    <div id="v-addmoney" style="display:none;background:#f8fafc;min-height:100vh">
+      <div class="det-hdr"><button type="button" class="back-circ" onclick="backToWallet()">←</button><div style="font-size:15px;font-weight:900">ADD MONEY</div></div>
+      <div style="padding:16px">
+        <div class="wcard" style="text-align:center;margin-bottom:12px">
+          <div style="font-size:11.5px;color:#6b7280;font-weight:700">TOTAL BALANCE</div>
+          <div style="font-size:26px;font-weight:900;color:#111827;margin:2px 0 6px">₹<span id="add-tot-bal">0</span></div>
+          <div style="background:#eff6ff;color:#1d4ed8;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800">Player No.: <span id="w-pno">--</span></div>
+        </div>
+        <div id="pack-list"></div>
+        <div id="pack-pay-box" class="wcard" style="display:none;text-align:center;margin-top:12px;border:2px solid #6d28d9">
+          <div style="font-size:14px;font-weight:900;color:#5b21b6;margin-bottom:8px">Selected Pack: ₹<span id="sel-pack-amt">0</span></div>
+          <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=7906837332@fam%26pn=Netrox%26cu=INR" style="width:165px;height:165px;border:1px solid #e5e7eb;padding:6px;border-radius:10px" />
+          <div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;margin:10px 0;font-size:13px;font-weight:700">UPI: 7906837332@fam</div>
+          <form id="dep-form" style="text-align:left">
+            <div class="grp"><label>Player Number (Auto Filled)</label><input type="text" id="d-pno" value="NX-0000" readonly style="background:#e2e8f0;font-weight:800;color:#1e293b" /></div>
+            <div class="grp"><label>Selected Amount (₹)</label><input type="number" id="d-amt" readonly style="background:#e2e8f0;font-weight:900;color:#111827" required /></div>
+            <div class="grp"><label>Your UPI ID (UPI ID is important)</label><input type="text" id="d-utr" placeholder="Enter UPI ID with @" required /></div>
+            <button type="submit" class="btn" style="background:#16a34a">SUBMIT PAYMENT</button>
+            <div style="margin-top:10px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:9px 11px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.45">Note: Payment submit karne ke baad wallet mein paisa 24 hours ke andar aaega. Kirpya 24 ghante tak wait karein.</div>
+          </form>
+        </div>
+        <div style="background:#dcfce7;color:#166534;padding:10px;border-radius:10px;text-align:center;font-size:12px;font-weight:800;margin-top:12px">🔒 100% Secure UPI Payment</div>
+      </div>
+    </div>
+
+    <div id="v-withdraw" style="display:none;background:#f8fafc;min-height:100vh">
+      <div class="det-hdr"><button type="button" class="back-circ" onclick="backToWallet()">←</button><div style="font-size:15px;font-weight:900">WITHDRAW WINNINGS</div></div>
+      <div style="padding:16px">
+        <div class="wcard" style="text-align:center"><div style="font-size:12px;color:#6b7280;font-weight:700">WITHDRAWABLE WINNING BALANCE</div><div style="font-size:26px;font-weight:900;color:#16a34a;margin-top:4px">₹<span id="wd-avail-bal">0</span></div><div style="font-size:11.5px;color:#475569;margin-top:4px;font-weight:700">Min: ₹50 | Max: ₹500 (Sirf Winning balance withdraw hoga)</div></div>
+        <div class="wcard" style="text-align:left"><form id="wd-form"><div class="grp"><label>Withdraw Amount (₹50 se ₹500)</label><input type="number" id="w-amt" placeholder="Min ₹50 - Max ₹500" min="50" max="500" required /></div><div class="grp"><label>Apni UPI ID (@ zaroori hai)</label><input type="text" id="w-upi" placeholder="e.g. yourname@fam" required /></div><button type="submit" class="btn" style="background:#2563eb">WITHDRAW REQUEST</button><div style="margin-top:10px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:9px 11px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.45">Note: Withdraw request submit karne ke baad paisa 24 hours ke andar aaega. Kirpya 24 ghante tak wait karein.</div></form></div>
+      </div>
+    </div>
+
+    <div id="v-tx" style="display:none;background:#f8fafc;min-height:100vh"><div class="det-hdr"><button type="button" class="back-circ" onclick="backToWallet()">←</button><div style="font-size:15px;font-weight:900">TRANSACTIONS</div></div><div style="padding:16px" id="tx-list"><div class="wcard" style="text-align:center;color:#6b7280;font-weight:700">Loading transactions...</div></div></div>
+
+    <div id="v-profile" class="page"><div class="wcard"><h3 style="margin-bottom:10px">My Profile</h3><p style="font-size:13px;margin-bottom:6px"><b>Name:</b> <span id="p-name">--</span></p><p style="font-size:13px;margin-bottom:6px"><b>Player No.:</b> <span id="p-pno">--</span></p><p style="font-size:13px;margin-bottom:14px"><b>Gmail:</b> <span id="p-email">--</span></p><button type="button" id="btn-logout" class="btn" style="background:#dc2626">LOGOUT</button></div></div>
+        <div class="nav">
+      <button class="nbtn" data-t="rank" onclick="goTab('rank')">📊<br>Rank</button>
+      <button class="nbtn" data-t="offers" onclick="goTab('offers')">🎁<br>Offers</button>
+      <button class="nbtn active" data-t="home" onclick="goTab('home')">🏠<br>Home</button>
+      <button class="nbtn" data-t="wallet" onclick="goTab('wallet')">💳<br>Wallet</button>
+      <button class="nbtn" data-t="profile" onclick="goTab('profile')">👤<br>Profile</button>
+    </div>
+  </div>
+
+  <div id="join-modal" class="modal-bg"><div class="modal-box"><h3 id="jm-title" style="font-size:17px;font-weight:800;margin-bottom:4px">Join Match</h3><p id="jm-fee-txt" style="font-size:12px;color:#2563eb;font-weight:700;margin-bottom:12px">Entry Fee: ₹0</p><form id="join-confirm-form"><div class="grp"><label>Your Free Fire IGN</label><input type="text" id="j-ign" placeholder="Enter your FF Name" required /></div><div class="grp"><label>Your Free Fire UID (8 to 12 digits)</label><input type="text" inputmode="numeric" id="j-uid" placeholder="8 to 12 digit FF UID" required /></div><button type="submit" id="confirm-pay-btn" class="btn" style="background:#16a34a">CONFIRM & PAY</button><button type="button" class="btn-sec" onclick="closeJoinModal()">Cancel</button></form></div></div>
+
+  <div id="mates-modal" class="modal-bg"><div class="modal-box"><h3 id="mm-title" style="font-size:17px;font-weight:800;margin-bottom:4px">Join Teammates</h3><p id="mm-sub" style="font-size:12px;color:#6b7280;margin-bottom:12px">Add your teammates IGN & UID (8 to 12 digits)</p><form id="mates-save-form"><div id="mm-list"></div><button type="button" id="mm-add-btn" class="btn-sec" style="margin-bottom:8px" onclick="addPostJoinMate()">+ Add Teammate</button><button type="submit" class="btn" style="background:#0284c7">SAVE TEAMMATES</button><button type="button" class="btn-sec" onclick="closeMatesModal()">Close</button></form></div></div>
+
+  <script>
+    window.isSig=false;window.allMatches=[];window.selMode="ALL";window.selMTab="UPCOMING";window.activeJoinMatch=null;window.activeMatesMatch=null;window.activeDetailMatch=null;window.activeDetTab="desc";window.postMateCount=0;window.maxPostMates=3;window.usersById={};
+    function setMode(s){window.isSig=Boolean(s);document.getElementById("t-login").classList.toggle("active",!window.isSig);document.getElementById("t-signup").classList.toggle("active",window.isSig);document.getElementById("g-name").style.display=window.isSig?"block":"none";document.getElementById("btn-sub").textContent=window.isSig?"CREATE ACCOUNT":"LOGIN";document.getElementById("msg-auth").textContent="";}
+    function showForgot(s){document.getElementById("box-login").style.display=s?"none":"block";document.getElementById("box-forgot").style.display=s?"block":"none";if(s)document.getElementById("f-email").value=document.getElementById("in-email").value;}
+    document.getElementById("t-login").addEventListener("click",()=>setMode(false));document.getElementById("t-signup").addEventListener("click",()=>setMode(true));
+    document.getElementById("btn-forgot-open").addEventListener("click",()=>showForgot(true));document.getElementById("btn-forgot-done").addEventListener("click",()=>showForgot(false));
+    document.getElementById("btn-forgot-skip").addEventListener("click",()=>showForgot(false));document.getElementById("btn-forgot-back").addEventListener("click",()=>showForgot(false));
+    function updateDepositQR(){const amtVal=Number(document.getElementById("d-amt")?.value||0),qrEl=document.getElementById("qr-img");if(qrEl)qrEl.src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent("upi://pay?pa=7906837332@fam&pn=Netrox&cu=INR"+(amtVal>0?("&am="+amtVal):""));}
+    function hideSubWalletPages(){["v-detail","v-addmoney","v-withdraw","v-tx"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
+    function goTab(t){hideSubWalletPages();["home","mode","rank","offers","wallet","profile"].forEach(k=>document.getElementById("v-"+k).style.display=k===t?"block":"none");document.getElementById("main-top-bar").style.display=(t==="mode"||t==="wallet")?"none":"flex";document.querySelectorAll(".nbtn").forEach(b=>b.classList.toggle("active",b.dataset.t===t||(t==="mode"&&b.dataset.t==="home")));window.scrollTo(0,0);}
+    function openSubWallet(w){hideSubWalletPages();["home","mode","rank","offers","wallet","profile"].forEach(k=>document.getElementById("v-"+k).style.display="none");document.getElementById("main-top-bar").style.display="none";if(w==="add")document.getElementById("v-addmoney").style.display="block";if(w==="withdraw"){document.getElementById("v-withdraw").style.display="block";const e=document.getElementById("wd-avail-bal");if(e)e.textContent=document.getElementById("w-win-bal")?.textContent||"0";}if(w==="tx"){document.getElementById("v-tx").style.display="block";if(window.renderUserTransactions)window.renderUserTransactions();}window.scrollTo(0,0);}
+    function backToWallet(){goTab("wallet");}
+    function openMode(m){window.selMode=m;document.getElementById("mode-title").textContent=m;setMTab("UPCOMING");goTab("mode");}
+    function openContest(tab){window.selMode="ALL";document.getElementById("mode-title").textContent="MY CONTESTS";setMTab(tab);goTab("mode");}
+    function setMTab(tab){window.selMTab=tab;["UPCOMING","ONGOING","RESULTS"].forEach(t=>document.getElementById("mt-"+t).classList.toggle("active",t===tab));if(window.renderModeMatches)window.renderModeMatches();}
+    function closeJoinModal(){document.getElementById("join-modal").style.display="none";}function closeMatesModal(){document.getElementById("mates-modal").style.display="none";}
+    function closeDetail(){document.getElementById("v-detail").style.display="none";document.getElementById("v-mode").style.display="block";window.scrollTo(0,0);}
+    window.getMaxTeammates=function(m){const t=((m.mode||"")+" "+(m.subMode||"")+" "+(m.title||"")).toUpperCase();return(t.includes("2V2")||t.includes("DUO"))?1:3;};
+    window.getUsedSlotsCount=function(m){const r=m.registrations||[];return r.length?r.reduce((s,x)=>s+1+((x.teammates&&x.teammates.length)||0),0):(m.joinedPlayers||[]).length;};
+    window.parseMatchTimeMs=function(t){if(!t)return null;const s=String(t).trim(),d=Date.parse(s);if(!Number.isNaN(d)&&/\d{4}/.test(s))return d;const m=s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);if(!m)return null;let hr=parseInt(m[1],10);const min=parseInt(m[2],10),sec=m[3]?parseInt(m[3],10):0,mer=(m[4]||"").toUpperCase();if(mer==="PM"&&hr<12)hr+=12;if(mer==="AM"&&hr===12)hr=0;const now=new Date();return new Date(now.getFullYear(),now.getMonth(),now.getDate(),hr,min,sec,0).getTime();};
+    window.getMatchPhase=function(m){const st=String(m.status||"").toUpperCase();if(st==="RESULTS"||m.ended===true)return"RESULTS";if(st==="ONGOING")return"ONGOING";const used=window.getUsedSlotsCount(m),max=Number(m.maxSlots||48);if(used>=max)return"ONGOING";const startMs=window.parseMatchTimeMs(m.time);if(startMs&&Date.now()>=startMs)return"ONGOING";return"UPCOMING";};
+    function appendMateBox(ignVal="",uidVal=""){if(window.postMateCount>=window.maxPostMates)return;window.postMateCount++;const d=document.createElement("div");d.style.cssText="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:10px;border:1px solid #e2e8f0";d.innerHTML=`<div style="font-size:11px;font-weight:800;color:#0284c7;margin-bottom:6px">Teammate ${window.postMateCount}</div><div class="grp"><label>Teammate IGN</label><input type="text" class="pm-ign" value="${ignVal}" placeholder="Enter FF Name" required /></div><div class="grp" style="margin-bottom:0"><label>Teammate UID (8 to 12 digits)</label><input type="text" inputmode="numeric" class="pm-uid" value="${uidVal}" placeholder="8 to 12 digit FF UID" required /></div>`;document.getElementById("mm-list").appendChild(d);if(window.postMateCount>=window.maxPostMates)document.getElementById("mm-add-btn").style.display="none";}
+    function addPostJoinMate(){appendMateBox("","");}
+    window.getMatchCode5=function(m){if(m.matchCode&&/^\d{5}$/.test(String(m.matchCode).trim()))return String(m.matchCode).trim();const digits=String(m.id||"").replace(/\D/g,"");if(digits.length>=5)return digits.slice(-5);let h=0;const s=String(m.id||"60099");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%90000;return String(10000+h);};
+    window.getMatchTypeLabel=function(m){const txt=`${(m.mode||"").toUpperCase()} ${(m.subMode||"").toUpperCase()} ${(m.title||"").toUpperCase()}`;if(txt.includes("SOLO")||txt.includes("1V1")||txt.includes("LW HEAD"))return"SOLO";if(txt.includes("DUO")||txt.includes("2V2"))return"DUO";return"SQUAD";};
+    window.isSoloMatch=function(m){return window.getMatchTypeLabel(m)==="SOLO";};
+    window.getFullMapBannerSrc=function(m){const t=window.getMatchTypeLabel(m);return t==="SOLO"?"solo-full-map.png":(t==="DUO"?"duo-full-map.png":"match-banner.png");};
+    window.openMatchDetail=function(m){window.activeDetailMatch=m;document.getElementById("det-tabs-bar").classList.remove("single-col");document.getElementById("dt-members").style.display="block";window.activeDetTab="desc";document.getElementById("dt-desc").classList.add("active");document.getElementById("dt-members").classList.remove("active");document.getElementById("det-hdr-txt").textContent=`${m.mode||"MATCH"} | ${window.getMatchTypeLabel(m)} | #${window.getMatchCode5(m)}`;const bImg=document.getElementById("det-banner-img");bImg.style.display="block";bImg.src=(m.mode||"").toUpperCase()==="FULL MAP"?window.getFullMapBannerSrc(m):"match-banner.png";document.getElementById("v-mode").style.display="none";document.getElementById("main-top-bar").style.display="none";document.getElementById("v-detail").style.display="block";window.renderDetailBody();window.scrollTo(0,0);};
+    function switchDetTab(tab){window.activeDetTab=tab;document.getElementById("dt-desc").classList.toggle("active",tab==="desc");document.getElementById("dt-members").classList.toggle("active",tab==="members");window.renderDetailBody();}
+    window.renderDetailBody=function(){const m=window.activeDetailMatch,box=document.getElementById("det-content");if(!m||!box)return;if(window.activeDetTab==="members"){const regs=m.registrations||[];if(!regs.length){box.innerHTML=`<div class="wcard" style="text-align:center;color:#6b7280;font-weight:700">No players joined yet</div>`;return;}let slotCounter=1;box.innerHTML=regs.map(r=>{const mainSlot=slotCounter++,rawPno=r.playerNo||(r.userId&&window.usersById&&window.usersById[r.userId]?.playerNo)||"",pTag=rawPno?(String(rawPno).startsWith("NX-")?rawPno:"NX-"+rawPno):"NX-0000";const mateLines=(r.teammates&&r.teammates.length)?r.teammates.map(tm=>`<div style="padding:7px 4px;border-bottom:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#111827">• Slot: ${slotCounter++}, Pos: A - ${tm.ign} • Player ID: <b>${pTag}</b> (UID: ${tm.uid})</div>`).join("":"";return `<div style="padding:8px 4px;border-bottom:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#111827">• Slot: ${mainSlot}, Pos: A - ${r.ign||"Player"} • Player ID: <b>${pTag}</b></div>${mateLines}`;}).join("");return;}const fee=Number(m.entryFee||0),typeLabel=window.getMatchTypeLabel(m),codeNum=window.getMatchCode5(m),prizeText=(m.prizeDetails&&m.prizeDetails.trim())?m.prizeDetails.trim():`1ST - ₹${m.prize||0}\nPER KILL - ₹${m.perKill||0}`;box.innerHTML=`<div class="det-title">${m.mode||"MATCH"} | ${typeLabel} | #${codeNum}</div><div class="pill-row"><div class="info-pill">Type: ${typeLabel}</div><div class="info-pill">Version: TPP</div><div class="info-pill">Map: ${m.map||"BERMUDA"}</div></div><div class="pill-row"><div class="info-pill">Match Type: ${fee===0?"FREE":"PAID"}</div><div class="info-pill">Entry Fee: ${fee===0?"FREE":"₹"+fee}</div></div><div class="pill-row"><div class="info-pill">Matches Schedule: ${m.time||"Scheduled Today"}</div></div><div class="det-title" style="margin-top:6px">Prize Details</div><div class="prize-box">${prizeText}</div><div class="det-title">About This Match</div><div class="r-hd" style="font-size:15px">🔥 FREE FIRE TOURNAMENT RULES & GUIDELINES</div><div class="r-block"><div class="r-hd">⚔️ MATCH RESTRICTIONS</div><ul class="r-ul"><li>❌ Double Vector is NOT allowed (Single Vector allowed)</li><li>❌ M79 Launcher is strictly banned</li><li>✅ Gun Attributes must be ON</li></ul></div><div class="r-block"><div class="r-hd">🚫 VIOLATIONS</div><ul class="r-ul"><li>Any rule violation will result in immediate action</li><li>Account ban</li><li>Disqualification</li><li>Rewards forfeited</li></ul></div><div class="r-block"><div class="r-hd">📋 ENTRY REQUIREMENTS</div><ul class="r-ul"><li>Minimum Level 40+</li><li>Enter only your In Game Username (NOT UID)</li><li>Entry fee is per individual (not per squad or duo)</li></ul></div><div class="r-block"><div class="r-hd">🎮 MATCH PROCESS</div><ul class="r-ul"><li>Room ID and Password will be shared 5 minutes before match</li><li>Match starts 5 minutes after sharing</li><li>Join on time — No refund for late entry</li><li>First Come First Serve basis</li></ul></div><div class="r-block"><div class="r-hd">🕹️ GAMEPLAY RULES</div><ul class="r-ul"><li>Teaming and griefing strictly prohibited</li><li>Do NOT change position after joining room</li><li>Only mobile devices allowed (No emulator or hacks)</li><li>Hackers will be permanently banned</li></ul></div><div class="r-block"><div class="r-hd">🏆 REWARDS</div><ul class="r-ul"><li>Rewards given per kill</li><li>Check app for full reward details</li></ul></div><div class="r-block"><div class="r-hd">🎥 FAIR PLAY</div><ul class="r-ul"><li>Record your gameplay</li><li>If Room Full or kick issue happens:<ul><li>Start screen recording before joining</li><li>Record till match starts</li><li>Send proof to Support for refund</li></ul></li></ul></div><div class="r-block"><div class="r-hd">⚠️ HACKER REPORTING</div><ul class="r-ul"><li>Report with screenshot or video proof</li><li>Hacker will be banned and refund given</li></ul></div><div class="r-block"><div class="r-hd">🙏 PLAYER BEHAVIOR</div><ul class="r-ul"><li>Respect admins and players</li><li>No abusive language</li><li>Violators will lose winnings and account</li></ul></div><div class="r-block"><div class="r-hd">👥 SQUAD RULE</div><ul class="r-ul"><li>Squad leader is responsible for team behavior</li><li>No bullying or toxic behavior</li></ul></div><div class="r-block"><div class="r-hd">📌 GENERAL RULES</div><ul class="r-ul"><li>Contact Support for issues</li><li>Matches may be rescheduled if players are less</li><li>Do NOT share Room ID or Password</li><li>This is a paid match (entry fee required)</li><li>Players are responsible for their own technical issues</li><li>No match restart for personal problems</li></ul></div><div class="r-block"><div class="r-hd">📱 IN GAME RULES</div><ul class="r-ul"><li>Latest Free Fire version required</li><li>Standard game rules apply</li><li>Teaming will result in instant disqualification</li></ul></div><div class="r-end">🔥 Play Fair. Play Hard. Good Luck! 🔥</div>`;};
+    const moneyPacks=[10,20,40,60,80,100,150,200,250,300,350,450,500];window.selectedPackAmt=0;
+    function getPackExtraCredit(amt){const n=Number(amt||0);return n===450?25:(n===500?50:0);}
+    window.selectMoneyPack=function(amt){window.selectedPackAmt=Number(amt);const amtInp=document.getElementById("d-amt"),selLbl=document.getElementById("sel-pack-amt"),payBox=document.getElementById("pack-pay-box"),extra=getPackExtraCredit(window.selectedPackAmt);if(amtInp)amtInp.value=window.selectedPackAmt;if(selLbl)selLbl.textContent=extra>0?`${window.selectedPackAmt} (+₹${extra} Extra = ₹${window.selectedPackAmt+extra} Deposit)`:`${window.selectedPackAmt}`;if(payBox)payBox.style.display="block";updateDepositQR();document.querySelectorAll(".pack-btn").forEach(b=>b.classList.toggle("sel",Number(b.dataset.amt)===window.selectedPackAmt));payBox?.scrollIntoView({behavior:"smooth",block:"nearest"});};
+    const packListEl=document.getElementById("pack-list");
+    if(packListEl)packListEl.innerHTML=moneyPacks.map(amt=>{const extra=getPackExtraCredit(amt),subTxt=extra>0?`Pay ₹${amt} → Get ₹${amt+extra} Deposited (+₹${extra} Extra)`:`₹${amt} = ₹${amt} Deposited`;return `<div class="pack-card"><div class="pack-left"><div class="pack-ico">₹</div><div><div class="pack-title">UPI PAY • 7906837332@fam</div><div class="pack-sub">${subTxt}</div></div></div><button type="button" class="pack-btn" data-amt="${amt}" onclick="window.selectMoneyPack(${amt})">₹${amt}</button></div>`;}).join("");
+  </script>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, collection, addDoc, onSnapshot, updateDoc, arrayUnion, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app=initializeApp({apiKey:"AIzaSyAf1K9PbzcqUYqtNekYxjj3A5zQMM6dTWo",authDomain:"tnm-esports.firebaseapp.com",projectId:"tnm-esports",storageBucket:"tnm-esports.firebasestorage.app",messagingSenderId:"247988628432",appId:"1:247988628432:web:98733c8a9869264f5ea7d5"});
+const auth=getAuth(app),db=getFirestore(app);
+let uCur=null,uData=null,myDeps=[],myWds=[];
+
+function getWalletParts(d){return{dep:Math.max(0,Number(d?.depositedBalance??d?.balance??0)),win:Math.max(0,Number(d?.winningBalance??0)),total:Math.max(0,Number(d?.depositedBalance??d?.balance??0))+Math.max(0,Number(d?.winningBalance??0))};}
+function getMonthlyEarned(x){const m=new Date().toISOString().slice(0,7);return x?.earnedMonth===m?Math.max(0,Number(x?.monthlyEarned||0)):0;}
+
+const passInp=document.getElementById("in-pass"),passErrTop=document.getElementById("pass-err-top");
+function setPassInvalid(s){if(passErrTop)passErrTop.style.display=s?"block":"none";if(passInp)passInp.style.borderColor=s?"#dc2626":"#cbd5e1";}
+if(passInp)passInp.addEventListener("input",()=>setPassInvalid(false));
+
+document.getElementById("btn-otp").onclick=async()=>{const em=document.getElementById("f-email").value.trim().toLowerCase(),msg=document.getElementById("msg-forgot");if(!em||!em.includes("@")){msg.style.color="#dc2626";msg.textContent="Sahi Gmail address daalein.";return;}msg.style.color="#2563eb";msg.textContent="Sending reset link to Gmail...";try{await sendPasswordResetEmail(auth,em);msg.textContent="";document.getElementById("otp-done").style.display="block";}catch(e){msg.style.color="#dc2626";msg.textContent=e.message.replace("Firebase: ","");}};
+
+document.getElementById("auth-form").onsubmit=async e=>{e.preventDefault();const em=document.getElementById("in-email").value.trim().toLowerCase(),pw=document.getElementById("in-pass").value.trim(),nm=document.getElementById("in-name").value.trim(),msg=document.getElementById("msg-auth");setPassInvalid(false);msg.style.color="#2563eb";msg.textContent="Please wait...";try{if(window.isSig){if(!nm)throw new Error("Enter your Name");const pNo=String(Math.floor(1000+Math.random()*9000)),c=await createUserWithEmailAndPassword(auth,em,pw);await setDoc(doc(db,"users",c.user.uid),{ign:nm,email:em,playerNo:pNo,balance:0,depositedBalance:0,winningBalance:0,monthlyEarned:0,earnedMonth:new Date().toISOString().slice(0,7),banned:false,createdAt:Date.now()});}else{await signInWithEmailAndPassword(auth,em,pw);}msg.textContent="";}catch(err){msg.textContent="";setPassInvalid(true);}};
+
+document.getElementById("dep-form").onsubmit=async e=>{e.preventDefault();if(!uCur)return;const amt=Number(document.getElementById("d-amt").value),upiId=document.getElementById("d-utr").value.trim(),pTag=document.getElementById("d-pno").value.trim()||("NX-"+(uData?.playerNo||"0000"));if(Number.isNaN(amt)||amt<10||amt>500)return alert("Pehle ₹10 se ₹500 ke beech ka pack button chunein!");if(!upiId.includes("@"))return alert("UPI id invalid");const extra=amt===450?25:(amt===500?50:0);await addDoc(collection(db,"deposits"),{userId:uCur.uid,playerNo:pTag,ign:uData?.ign||"Player",ffUid:uCur.email,amount:amt,extraCredit:extra,creditAmount:amt+extra,utr:upiId,status:"pending",createdAt:Date.now()});alert("Payment Submitted ("+pTag+")! Wallet mein paisa 24 hours ke andar aaega.");e.target.reset();document.getElementById("d-pno").value=pTag;document.getElementById("pack-pay-box").style.display="none";document.querySelectorAll(".pack-btn").forEach(b=>b.classList.remove("sel"));backToWallet();};
+
+document.getElementById("wd-form").onsubmit=async e=>{e.preventDefault();if(!uCur||!uData)return;const amt=Number(document.getElementById("w-amt").value),upi=document.getElementById("w-upi").value.trim(),{win}=getWalletParts(uData),pTag="NX-"+(uData.playerNo||"0000");if(Number.isNaN(amt)||amt<50)return alert("Minimum withdrawal ₹50 hai!");if(amt>500)return alert("Ek baar mein maximum ₹500 hi withdraw kar sakte hain!");if(amt>win)return alert("Sirf Winning balance withdraw hoga! Available Winning: ₹"+win);if(!upi.includes("@"))return alert("UPI id invalid");await updateDoc(doc(db,"users",uCur.uid),{winningBalance:increment(-amt)});await addDoc(collection(db,"withdrawals"),{userId:uCur.uid,playerNo:pTag,ign:uData.ign||"Player",amount:amt,upiId:upi,source:"winning",status:"pending",createdAt:Date.now()});alert("Withdrawal request bhej di gayi hai ("+pTag+" • ₹"+amt+")! Paisa 24 hours ke andar aaega.");e.target.reset();backToWallet();};
+
+window.renderUserTransactions=function(){const box=document.getElementById("tx-list");if(!box)return;const items=[...myDeps.map(d=>({kind:"DEPOSIT",amt:Number(d.amount||0),status:String(d.status||"pending").toUpperCase(),detail:d.utr||"",t:Number(d.createdAt||0)})),...myWds.map(w=>({kind:"WITHDRAW",amt:Number(w.amount||0),status:String(w.status||"pending").toUpperCase(),detail:w.upiId||"",t:Number(w.createdAt||0)}))].sort((a,b)=>b.t-a.t);if(!items.length){box.innerHTML=`<div class="wcard" style="text-align:center;color:#6b7280;font-weight:700">Abhi koi transaction nahi hai</div>`;return;}box.innerHTML=items.map(it=>{const col=(it.status==="APPROVED"||it.status==="PAID")?"#16a34a":(it.status==="REJECTED"?"#dc2626":"#d97706");return `<div class="wcard" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:13px;font-weight:900">${it.kind} • ${it.kind==="DEPOSIT"?"+":"-"}₹${it.amt}</div><div style="font-size:11.5px;color:#6b7280;margin-top:2px">${it.detail}</div></div><div style="font-size:11.5px;font-weight:900;color:${col}">${it.status}</div></div>`;}).join("");};
+
+document.getElementById("btn-logout").onclick=()=>signOut(auth);document.getElementById("btn-ban-logout").onclick=()=>signOut(auth);
+
+window.openJoinPopup=function(m){const phase=window.getMatchPhase(m),used=window.getUsedSlotsCount(m),max=Number(m.maxSlots||48);if(phase!=="UPCOMING"||used>=max)return alert("Registration closed! Match already Ongoing / Full hai.");const fee=Number(m.entryFee||0),{dep,win}=getWalletParts(uData);if((dep+win)<fee){alert("Low balance! Pehle Add Money se balance add karein.");openSubWallet("add");return;}window.activeJoinMatch=m;document.getElementById("j-ign").value="";document.getElementById("j-uid").value="";document.getElementById("jm-title").textContent=m.title||m.mode;document.getElementById("jm-fee-txt").textContent="Entry Fee: "+(fee===0?"FREE":"₹"+fee);document.getElementById("confirm-pay-btn").textContent=fee===0?"CONFIRM JOIN":"CONFIRM & PAY ₹"+fee;document.getElementById("join-modal").style.display="flex";};
+
+window.openMatesPopup=function(m){if(window.isSoloMatch(m))return;const phase=window.getMatchPhase(m),used=window.getUsedSlotsCount(m),max=Number(m.maxSlots||48);if(phase!=="UPCOMING"||used>=max)return alert("Registration closed!");window.activeMatesMatch=m;window.maxPostMates=window.getMaxTeammates(m);window.postMateCount=0;document.getElementById("mm-list").innerHTML="";document.getElementById("mm-add-btn").style.display="block";document.getElementById("mm-title").textContent="Join Teammates ("+(m.title||m.mode)+")";document.getElementById("mm-sub").textContent="Max "+window.maxPostMates+" teammate(s) allowed";const ex=(m.registrations||[]).find(r=>r.userId===uCur?.uid)?.teammates||[];if(ex.length)ex.slice(0,window.maxPostMates).forEach(tm=>appendMateBox(tm.ign||"",tm.uid||""));else appendMateBox("","");document.getElementById("mates-modal").style.display="flex";};
+
+document.getElementById("mates-save-form").onsubmit=async e=>{e.preventDefault();const m=window.activeMatesMatch;if(!m||!uCur||window.isSoloMatch(m))return;const mates=[],igns=document.querySelectorAll(".pm-ign"),uids=document.querySelectorAll(".pm-uid");for(let i=0;i<igns.length;i++){const mIgn=igns[i].value.trim(),mUid=uids[i]?.value.trim()||"";if(mIgn||mUid){if(!/^\d{8,12}$/.test(mUid))return alert("Teammate UID 8-12 digits ka hona chahiye!");if(!mIgn)return alert("Teammate IGN daalein!");mates.push({ign:mIgn,uid:mUid});}}const oldRegs=m.registrations||[],curTot=window.getUsedSlotsCount(m),exReg=oldRegs.find(r=>r.userId===uCur.uid),oldLen=exReg?.teammates?.length||0,max=Number(m.maxSlots||48),newTot=curTot-oldLen+mates.length;if(newTot>max)return alert("Sirf "+Math.max(0,max-(curTot-oldLen))+" slot bacha hai!");const idx=oldRegs.findIndex(r=>r.userId===uCur.uid),upd=[...oldRegs];if(idx>=0)upd[idx]={...upd[idx],teammates:mates};else upd.push({userId:uCur.uid,ign:uData?.ign||"Player",ffUid:"",teammates:mates,joinedAt:Date.now()});await updateDoc(doc(db,"matches",m.id),{registrations:upd});closeMatesModal();alert("Teammates Saved! Slots: "+newTot+"/"+max);};
+
+document.getElementById("join-confirm-form").onsubmit=async e=>{e.preventDefault();const m=window.activeJoinMatch;if(!m||!uCur)return;const used=window.getUsedSlotsCount(m),max=Number(m.maxSlots||48);if(window.getMatchPhase(m)!=="UPCOMING"||used>=max){alert("Registration band ho gayi hai!");closeJoinModal();return;}const fee=Number(m.entryFee||0),{dep,win}=getWalletParts(uData);if((dep+win)<fee){alert("Low balance!");closeJoinModal();openSubWallet("add");return;}const ign=document.getElementById("j-ign").value.trim(),uid=document.getElementById("j-uid").value.trim();if(!/^\d{8,12}$/.test(uid))return alert("UID 8-12 digits ki honi chahiye!");if(fee>0){const fd=Math.min(dep,fee),fw=Math.max(0,fee-fd),uObj={};if(fd>0)uObj.depositedBalance=increment(-fd);if(fw>0)uObj.winningBalance=increment(-fw);await updateDoc(doc(db,"users",uCur.uid),uObj);}const pNoVal=uData?.playerNo?("NX-"+uData.playerNo):"NX-0000";await updateDoc(doc(db,"matches",m.id),{joinedPlayers:arrayUnion(uCur.uid),registrations:arrayUnion({userId:uCur.uid,playerNo:pNoVal,ign,ffUid:uid,slot:used+1,teammates:[],joinedAt:Date.now()})});closeJoinModal();alert("Joined! Slot Number: #"+(used+1));};
+
+window.renderModeMatches=function(){const box=document.getElementById("m-list");if(!uCur)return;const list=window.allMatches.filter(m=>(window.selMode==="ALL"||(m.mode||"").toUpperCase()===window.selMode)&&window.getMatchPhase(m)===window.selMTab);if(!list.length){box.innerHTML=`<div style="text-align:center;padding:60px 20px;color:#6b7280;font-size:15px;font-weight:700">No matches found</div>`;return;}box.innerHTML="";list.forEach(m=>{const pl=m.joinedPlayers||[],j=pl.includes(uCur.uid),max=Number(m.maxSlots||48),fee=Number(m.entryFee||0),usedSlots=window.getUsedSlotsCount(m),phase=window.getMatchPhase(m),full=usedSlots>=max,regClosed=full||phase!=="UPCOMING";const pct=Math.min(100,Math.round((usedSlots/max)*100)),typeTxt=window.getMatchTypeLabel(m),solo=typeTxt==="SOLO",canAddMates=!solo,code5=window.getMatchCode5(m),isFullMap=(m.mode||"").toUpperCase()==="FULL MAP";const bannerImg=isFullMap?window.getFullMapBannerSrc(m):"",subLineTxt=solo?"SOLO MATCH":`${typeTxt} MATCH • ${m.title||""} • ${m.time||"Scheduled Today"}`;let btnClass="jbtn",btnText="JOIN";if(j&&canAddMates&&!regClosed){btnClass="jbtn mates";btnText="JOIN TEAMMATES";}else if(j){btnClass="jbtn joined";btnText="JOINED";}else if(regClosed){btnClass="jbtn closed";btnText=full?"MATCH FULL":"REG CLOSED";}const spotsLeft=Math.max(0,max-usedSlots),card=document.createElement("div");card.className="tcard";const bannerHtml=bannerImg?`<img src="${bannerImg}" alt="${typeTxt}" style="width:100%;height:190px;object-fit:cover;display:block;cursor:pointer" onclick='window.openMatchDetail(window.allMatches.find(x=>x.id==="${m.id}"))' onerror="this.style.display='none'" />`:`<div class="tbanner" onclick='window.openMatchDetail(window.allMatches.find(x=>x.id==="${m.id}"))'><span class="tbanner-tag">NETROX OFFICIAL • TAP FOR RULES</span><h3>${m.mode||"TOURNAMENT"}</h3><div class="tbanner-rules">• Minimum Level 40+ Required<br>• Record Gameplay & No Hacking/Teaming</div></div>`;card.innerHTML=`${bannerHtml}<div class="tbody"><div class="trow-head"><div class="tbadge-ico">NX</div><div><div style="font-size:14.5px;font-weight:900">${m.mode||"MATCH"} | ${typeTxt} | #${code5}</div><div style="font-size:11.5px;color:#6b7280;font-weight:700;margin-top:2px">${subLineTxt}</div></div></div><div class="tstats"><div><div class="ts-lbl">PRIZE POOL</div><div class="ts-val" style="color:#16a34a">₹${m.prize||0}</div></div><div><div class="ts-lbl">PER KILL</div><div class="ts-val">₹${m.perKill||0}</div></div><div><div class="ts-lbl">ENTRY FEE</div><div class="ts-val">${fee===0?"FREE":"₹"+fee}</div></div></div><div class="tstats" style="border-top:none;padding-top:2px"><div><div class="ts-lbl">TYPE</div><div class="ts-val">${typeTxt}</div></div><div><div class="ts-lbl">VERSION</div><div class="ts-val">TPP</div></div><div><div class="ts-lbl">MAP</div><div class="ts-val">${m.map||"BERMUDA"}</div></div></div><div class="tfoot"><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:${regClosed?"#dc2626":"#4b5563"}"><span>${full?"Match is Full":(phase!=="UPCOMING"?"Registration Closed":"Only "+spotsLeft+" spots left")}</span><span>${usedSlots}/${max}</span></div></div><button type="button" class="${btnClass}" id="jb-${m.id}">${btnText}</button></div>${j&&m.roomId?`<div style="margin-top:10px;background:#fefce8;border:1px dashed #eab308;padding:8px;border-radius:8px;font-size:12px;text-align:center">Room ID: <b>${m.roomId}</b> | Pass: <b>${m.roomPass||"Wait"}</b></div>`:""}</div>`;box.appendChild(card);const jb=document.getElementById("jb-"+m.id);if(!regClosed&&!j)jb.onclick=()=>window.openJoinPopup(m);else if(!regClosed&&j&&canAddMates)jb.onclick=()=>window.openMatesPopup(m);});if(window.activeDetailMatch){const upd=window.allMatches.find(x=>x.id===window.activeDetailMatch.id);if(upd&&document.getElementById("v-detail").style.display==="block"){window.activeDetailMatch=upd;window.renderDetailBody();}}};
+
+setInterval(()=>{if(window.renderModeMatches)window.renderModeMatches();},30000);
+
+onAuthStateChanged(auth,u=>{if(!u){uCur=null;document.getElementById("ban-screen").style.display="none";document.getElementById("app").style.display="none";document.getElementById("auth-screen").style.display="flex";return;}uCur=u;onSnapshot(doc(db,"users",u.uid),async s=>{if(!s.exists())return;uData=s.data();if(uData.banned===true){document.getElementById("auth-screen").style.display="none";document.getElementById("app").style.display="none";document.getElementById("ban-screen").style.display="flex";return;}document.getElementById("ban-screen").style.display="none";document.getElementById("auth-screen").style.display="none";document.getElementById("app").style.display="block";let pNo=uData.playerNo;if(!pNo){pNo=String(Math.floor(1000+Math.random()*9000));await updateDoc(doc(db,"users",u.uid),{playerNo:pNo});}const{dep,win,total}=getWalletParts(uData),pTag="NX-"+pNo,n=uData.ign||"Player";document.getElementById("u-name").textContent=n;document.getElementById("av-let").textContent=n[0].toUpperCase();document.getElementById("u-bal").textContent=total;document.getElementById("w-bal").textContent=total;document.getElementById("w-dep-bal").textContent=dep;document.getElementById("w-win-bal").textContent=win;const addTot=document.getElementById("add-tot-bal");if(addTot)addTot.textContent=total;const wdBal=document.getElementById("wd-avail-bal");if(wdBal)wdBal.textContent=win;document.getElementById("w-pno").textContent=pTag;document.getElementById("d-pno").value=pTag;document.getElementById("p-name").textContent=n;document.getElementById("p-pno").textContent=pTag;document.getElementById("p-email").textContent=uData.email||u.email;});onSnapshot(collection(db,"deposits"),s=>{myDeps=[];s.forEach(d=>{const x=d.data();if(x.userId===u.uid)myDeps.push(x);});if(document.getElementById("v-tx").style.display==="block")window.renderUserTransactions();});onSnapshot(collection(db,"withdrawals"),s=>{myWds=[];s.forEach(d=>{const x=d.data();if(x.userId===u.uid)myWds.push(x);});if(document.getElementById("v-tx").style.display==="block")window.renderUserTransactions();});onSnapshot(collection(db,"matches"),s=>{window.allMatches=[];s.forEach(d=>window.allMatches.push({id:d.id,...d.data()}));window.renderModeMatches();});onSnapshot(collection(db,"users"),s=>{const lb=document.getElementById("lb-list");window.usersById={};const arr=[];s.forEach(d=>{const uDoc=d.data();window.usersById[d.id]=uDoc;arr.push(uDoc);});if(!lb)return;arr.sort((a,b)=>getMonthlyEarned(b)-getMonthlyEarned(a));lb.innerHTML=arr.slice(0,15).map((x,i)=>`<div class="wcard" style="display:flex;justify-content:space-between"><b>#${i+1} ${x.ign||"Player"}</b><b style="color:#16a34a">₹${getMonthlyEarned(x)}</b></div>`).join("");});});
+</script>
+</body>
+</html>
