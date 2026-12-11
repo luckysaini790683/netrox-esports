@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NETROX ESPORTS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #090b10;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* OFFLINE SCREEN */
+    #offline-screen {
+      position: fixed;
+      inset: 0;
+      background: #050608;
+      z-index: 99999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .spinner {
+      width: 54px;
+      height: 54px;
+      border: 4px solid rgba(255, 70, 85, 0.2);
+      border-top-color: #ff4655;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #offline-screen p {
+      font-size: 16px;
+      color: #d1d5db;
+      font-weight: 500;
+    }
+
+    #loader-screen {
+      position: fixed;
+      inset: 0;
+      background: #090b10;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* AUTH SCREEN */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #181d2c 0%, #090b10 70%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: #121622;
+      border: 1px solid #232a3d;
+      border-radius: 16px;
+      padding: 28px 22px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand-title {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #ff4655;
+      margin-bottom: 4px;
+    }
+
+    .brand-sub {
+      text-align: center;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 24px;
+    }
+
+    .tabs {
+      display: flex;
+      background: #0b0e17;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #ff4655;
+      color: #ffffff;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0b0e17;
+      border: 1px solid #262f45;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #ff4655;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px;
+      background: #ff4655;
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+    }
+
+    .msg-box {
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      color: #f87171;
+      min-height: 18px;
+    }
+
+    /* MAIN APP */
+    #app-screen {
+      display: none;
+      padding-bottom: 80px;
+    }
+
+    .topbar {
+      background: #121622;
+      border-bottom: 1px solid #22293b;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ff4655;
+      letter-spacing: 1px;
+    }
+
+    .wallet-btn {
+      background: #16a34a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .container {
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .user-banner {
+      background: linear-gradient(135deg, #1a2030, #121622);
+      border: 1px solid #262f45;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .user-banner h2 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .user-banner span {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .logout-btn {
+      background: #232a3d;
+      color: #f87171;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #e5e7eb;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .match-card {
+      background: #121622;
+      border: 1px solid #232a3d;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .match-tag {
+      background: rgba(255, 70, 85, 0.15);
+      color: #ff4655;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .match-time {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .match-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .match-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0b0e17;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .join-btn {
+      width: 100%;
+      padding: 11px;
+      background: #ff4655;
+      border: none;
+      border-radius: 9px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .join-btn.joined {
+      background: #16a34a;
+    }
+
+    .room-box {
+      margin-top: 10px;
+      background: #0b0e17;
+      border: 1px dashed #374151;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #fbbf24;
+      text-align: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 35px 15px;
+      background: #121622;
+      border-radius: 14px;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    /* QR PAYMENT MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 5000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #121622;
+      border: 1px solid #2a334a;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 390px;
+      padding: 20px;
+      text-align: center;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-top h3 {
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .close-modal {
+      background: #232a3d;
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-block;
+      margin: 10px 0;
+    }
+
+    .qr-box img {
+      width: 200px;
+      height: 200px;
+      display: block;
+    }
+
+    .upi-pill {
+      background: #0b0e17;
+      border: 1px solid #2a344d;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 14px;
+      font-size: 13px;
+    }
+
+    .copy-btn {
+      background: #ff4655;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-amts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .amt-chip {
+      background: #0b0e17;
+      border: 1px solid #2a344d;
+      color: #fff;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OFFLINE SCREEN -->
+  <div id="offline-screen">
+    <div class="spinner"></div>
+    <p>You are currently offline. Turn on internet.</p>
+  </div>
+
+  <!-- INITIAL LOADER -->
+  <div id="loader-screen">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- LOGIN / SIGNUP SCREEN -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-title">NETROX ESPORTS</div>
+      <div class="brand-sub">Official Custom Scrims & Tournaments</div>
+
+      <div class="tabs">
+        <button type="button" id="tab-login" class="tab-btn active">Login</button>
+        <button type="button" id="tab-signup" class="tab-btn">Sign Up</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="input-group" id="name-group" style="display: none;">
+          <label>In-Game Name (IGN)</label>
+          <input type="text" id="ign-input" placeholder="Enter Free Fire Name" />
+        </div>
+
+        <div class="input-group" id="uid-group" style="display: none;">
+          <label>Free Fire UID</label>
+          <input type="number" id="uid-input" placeholder="Enter 9-10 Digit UID" />
+        </div>
+
+        <div class="input-group">
+          <label>Email Address</label>
+          <input type="email" id="email-input" placeholder="Enter your email" required />
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="pass-input" placeholder="Minimum 6 characters" required />
+        </div>
+
+        <button type="submit" id="submit-btn" class="primary-btn">LOGIN</button>
+        <div id="auth-msg" class="msg-box"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN LOBBY SCREEN -->
+  <div id="app-screen">
+    <div class="topbar">
+      <h1>NETROX ESPORTS</h1>
+      <button type="button" id="open-wallet-btn" class="wallet-btn">
+        ₹<span id="user-balance">0</span> <span>+ Add</span>
+      </button>
+    </div>
+
+    <div class="container">
+      <div class="user-banner">
+        <div>
+          <h2 id="display-ign">Player</h2>
+          <span id="display-uid">UID: --</span>
+        </div>
+        <button type="button" id="logout-btn" class="logout-btn">Logout</button>
+      </div>
+
+      <div class="section-title">Live & Upcoming Matches</div>
+      <div id="matches-container">
+        <div class="empty-state">Loading matches...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD MONEY QR MODAL -->
+  <div id="wallet-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Add Money to Wallet</h3>
+        <button type="button" id="close-wallet-btn" class="close-modal">×</button>
+      </div>
+
+      <p style="font-size:12px; color:#9ca3af;">Scan QR using FamPay, GPay, PhonePe or Paytm</p>
+
+      <div class="qr-box">
+        <img id="upi-qr-img" src="" alt="Scan UPI QR" />
+      </div>
+
+      <div class="upi-pill">
+        <span id="upi-text" style="font-weight:600; color:#e5e7eb;">7906837332@fam</span>
+        <button type="button" id="copy-upi-btn" class="copy-btn">COPY UPI</button>
+      </div>
+
+      <div class="quick-amts">
+        <button type="button" class="amt-chip" data-val="10">₹10</button>
+        <button type="button" class="amt-chip" data-val="20">₹20</button>
+        <button type="button" class="amt-chip" data-val="50">₹50</button>
+        <button type="button" class="amt-chip" data-val="100">₹100</button>
+      </div>
+
+      <form id="deposit-form" style="text-align:left;">
+        <div class="input-group">
+          <label>Amount Paid (₹)</label>
+          <input type="number" id="dep-amount" placeholder="Enter amount (e.g. 20)" required />
+        </div>
+
+        <div class="input-group">
+          <label>12-Digit UTR / Transaction Ref No.</label>
+          <input type="text" id="dep-utr" placeholder="Paste UPI Ref / UTR Number" required />
+        </div>
+
+        <button type="submit" id="dep-submit-btn" class="primary-btn" style="background:#16a34a;">SUBMIT PAYMENT</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      collection,
+      addDoc,
+      onSnapshot,
+      updateDoc,
+      arrayUnion,
+      increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_UPI_ID = "7906837332@fam";
+    const PAYEE_NAME = "Netrox Esports";
+
+    // OFFLINE DETECTION
+    const offlineScreen = document.getElementById("offline-screen");
+    function updateNetworkStatus() {
+      offlineScreen.style.display = navigator.onLine ? "none" : "flex";
+    }
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    // FIREBASE INIT
+    const firebaseConfig = {
+      apiKey: "AIzaSyAf1K9PbzcqUYqtNekYxjj3A5zQMM6dTWo",
+      authDomain: "tnm-esports.firebaseapp.com",
+      projectId: "tnm-esports",
+      storageBucket: "tnm-esports.firebasestorage.app",
+      messagingSenderId: "247988628432",
+      appId: "1:247988628432:web:98733c8a9869264f5ea7d5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DYNAMIC QR GENERATOR
+    const qrImg = document.getElementById("upi-qr-img");
+    const depAmountInput = document.getElementById("dep-amount");
+
+    function updateQR(amount) {
+      let upiUri = `upi://pay?pa=${ADMIN_UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&cu=INR`;
+      if (amount && Number(amount) > 0) {
+        upiUri += `&am=${Number(amount)}`;
+      }
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+    }
+    updateQR("");
+
+    depAmountInput.addEventListener("input", () => {
+      updateQR(depAmountInput.value);
+    });
+
+    document.querySelectorAll(".amt-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const val = chip.getAttribute("data-val");
+        depAmountInput.value = val;
+        updateQR(val);
+      });
+    });
+
+    // WALLET MODAL CONTROLS
+    const walletModal = document.getElementById("wallet-modal");
+    document.getElementById("open-wallet-btn").addEventListener("click", () => {
+      walletModal.style.display = "flex";
+    });
+    document.getElementById("close-wallet-btn").addEventListener("click", () => {
+      walletModal.style.display = "none";
+    });
+
+    document.getElementById("copy-upi-btn").addEventListener("click", () => {
+      navigator.clipboard.writeText(ADMIN_UPI_ID);
+      alert("UPI ID Copied: " + ADMIN_UPI_ID);
+    });
+
+    // AUTH LOGIC
+    const loaderScreen = document.getElementById("loader-screen");
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const nameGroup = document.getElementById("name-group");
+    const uidGroup = document.getElementById("uid-group");
+    const submitBtn = document.getElementById("submit-btn");
+    const authForm = document.getElementById("auth-form");
+    const authMsg = document.getElementById("auth-msg");
+
+    let isSignupMode = false;
+    let currentUser = null;
+    let currentUserData = null;
+
+    tabLogin.addEventListener("click", () => {
+      isSignupMode = false;
+      tabLogin.classList.add("active");
+      tabSignup.classList.remove("active");
+      nameGroup.style.display = "none";
+      uidGroup.style.display = "none";
+      submitBtn.textContent = "LOGIN";
+      authMsg.textContent = "";
+    });
+
+    tabSignup.addEventListener("click", () => {
+      isSignupMode = true;
+      tabSignup.classList.add("active");
+      tabLogin.classList.remove("active");
+      nameGroup.style.display = "block";
+      uidGroup.style.display = "block";
+      submitBtn.textContent = "CREATE ACCOUNT";
+      authMsg.textContent = "";
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!navigator.onLine) return;
+
+      const email = document.getElementById("email-input").value.trim();
+      const password = document.getElementById("pass-input").value.trim();
+      const ign = document.getElementById("ign-input").value.trim();
+      const uid = document.getElementById("uid-input").value.trim();
+
+      authMsg.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Please wait...";
+
+      try {
+        if (isSignupMode) {
+          if (!ign || !uid) throw new Error("Please enter your In-Game Name and UID.");
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await setDoc(doc(db, "users", cred.user.uid), {
+            ign,
+            ffUid: uid,
+            email,
+            balance: 0,
+            createdAt: Date.now()
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        authMsg.textContent = err.message.replace("Firebase: ", "");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = isSignupMode ? "CREATE ACCOUNT" : "LOGIN";
+      }
+    });
+
+    // DEPOSIT REQUEST SUBMIT
+    document.getElementById("deposit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const amount = Number(document.getElementById("dep-amount").value);
+      const utr = document.getElementById("dep-utr").value.trim();
+      if (amount <= 0 || utr.length < 6) {
+        alert("Please enter valid Amount and UTR number.");
+        return;
+      }
+
+      const btn = document.getElementById("dep-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        await addDoc(collection(db, "deposits"), {
+          userId: currentUser.uid,
+          ign: currentUserData?.ign || "Player",
+          ffUid: currentUserData?.ffUid || "--",
+          amount,
+          utr,
+          status: "pending",
+          createdAt: Date.now()
+        });
+        alert("Payment Submitted! Admin will verify & add ₹" + amount + " shortly.");
+        e.target.reset();
+        updateQR("");
+        walletModal.style.display = "none";
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "SUBMIT PAYMENT";
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      loaderScreen.style.display = "none";
+      if (user) {
+        currentUser = user;
+        authScreen.sty
