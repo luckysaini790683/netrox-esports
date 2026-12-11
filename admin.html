@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETROX ADMIN PANEL</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+    body{background:#0f172a;color:#f8fafc;padding:16px;padding-bottom:60px}
+    .wrap{max-width:640px;margin:0 auto}
+    h1{font-size:20px;font-weight:900;margin-bottom:4px;color:#38bdf8}
+    .sub{font-size:12px;color:#94a3b8;margin-bottom:16px}
+    .box{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:16px}
+    .box h2{font-size:15px;font-weight:800;margin-bottom:10px;color:#f8fafc}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grp{margin-bottom:10px}
+    .grp label{display:block;font-size:11px;color:#cbd5e1;margin-bottom:4px;font-weight:700}
+    .grp input,.grp select,.grp textarea{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none}
+    .btn{width:100%;padding:11px;border:none;border-radius:9px;background:#2563eb;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+    .btn-g{background:#16a34a}.btn-r{background:#dc2626}.btn-y{background:#d97706}.btn-sm{padding:6px 10px;font-size:11px;width:auto;border-radius:7px}
+    .m-item{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px}
+    .m-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+    .tag{font-size:11px;font-weight:800;background:#1d4ed8;color:#fff;padding:2px 8px;border-radius:5px}
+    .idp-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}
+    .idp-row input{padding:7px 8px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:12px}
+    .win-box{background:#1e293b;border:1px dashed #475569;border-radius:9px;padding:10px;margin-top:10px}
+    .win-row{display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:center;margin-top:7px;font-size:12px}
+    .win-row input{padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px}
+    .dep-row{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>NETROX ESPORTS — ADMIN</h1>
+    <div class="sub">Matches, Room IDP, Winnings Coins, Approval PIN & Banned Accounts Slot</div>
+
+    <div class="box" style="border-color:#38bdf8">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin-bottom:2px">CHANGE APPROVAL PASS</h2>
+          <div style="font-size:11px;color:#94a3b8">Wallet mein paise add/approve karne wala PIN (171477) badalne ke liye</div>
+        </div>
+        <button type="button" class="btn btn-y btn-sm" onclick="toggleApprovalPinBox()">CHANGE APPROVAL PASS</button>
+      </div>
+
+      <div id="chg-app-pin-box" style="display:none;margin-top:12px">
+        <div class="grp">
+          <label>Your Google ID (Admin Gmail)</label>
+          <input type="email" id="app-pin-google" placeholder="apni-admin-gmail@gmail.com" />
+        </div>
+        <button type="button" class="btn btn-sm" onclick="sendApprovalPinOtp()">SEND OTP</button>
+
+        <div id="app-pin-otp-step" style="display:none;margin-top:10px">
+          <div class="grp">
+            <label>Enter 6-Digit OTP</label>
+            <input type="text" inputmode="numeric" id="app-pin-otp" placeholder="6-digit OTP daalein" />
+          </div>
+          <div class="grp">
+            <label>New Approval Pass / PIN</label>
+            <input type="text" id="app-pin-new" placeholder="Naya approval PIN/pass daalein" />
+          </div>
+          <button type="button" class="btn btn-g btn-sm" onclick="saveNewApprovalPin()">SAVE NEW APPROVAL PASS</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>+ Create New Match</h2>
+      <form id="create-match-form">
+        <div class="grid2">
+          <div class="grp">
+            <label>Mode</label>
+            <select id="m-mode">
+              <option value="FULL MAP">FULL MAP</option>
+              <option value="CS 1V1">CS 1V1</option>
+              <option value="LW 1V1">LW 1V1</option>
+              <option value="FF SQUAD">FF SQUAD</option>
+              <option value="CS 1V1 HEAD">CS 1V1 HEAD</option>
+              <option value="LW HEAD">LW HEAD</option>
+              <option value="BR SURVIVAL">BR SURVIVAL</option>
+              <option value="CS 2V2">CS 2V2</option>
+              <option value="LW 2V2">LW 2V2</option>
+              <option value="SUNDAY SPECIAL">SUNDAY SPECIAL</option>
+              <option value="CS 2V2 HEAD">CS 2V2 HEAD</option>
+              <option value="CS 4V4">CS 4V4</option>
+            </select>
+          </div>
+          <div class="grp">
+            <label>Match Title</label>
+            <input type="text" id="m-title" placeholder="e.g. Only Per Kill" required />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="grp"><label>Match Time (Auto Lock at this time)</label><input type="text" id="m-time" placeholder="e.g. 08:30 PM or Today 8:30 PM" required /></div>
+          <div class="grp"><label>Map</label><input type="text" id="m-map" value="BERMUDA" required /></div>
+        </div>
+        <div class="grid2">
+          <div class="grp"><label>Entry Fee (₹)</label><input type="number" id="m-fee" value="0" min="0" required /></div>
+          <div class="grp"><label>Prize Pool (₹)</label><input type="number" id="m-prize" value="100" min="0" required /></div>
+        </div>
+        <div class="grid2">
+          <div class="grp"><label>Per Kill (₹)</label><input type="number" id="m-kill" value="5" min="0" required /></div>
+          <div class="grp"><label>Max Slots</label><input type="number" id="m-slots" value="48" min="2" required /></div>
+        </div>
+        <div class="grp">
+          <label>Prize Details (Editable — Har line alag rakhein)</label>
+          <textarea id="m-prize-details" rows="3" placeholder="1ST - 30RS&#10;2ND - 20RS"></textarea>
+        </div>
+        <button type="submit" class="btn btn-g">PUBLISH MATCH</button>
+      </form>
+    </div>
+
+    <div class="box">
+      <h2>Matches Control (Room IDP & Match End Winnings)</h2>
+      <div id="admin-matches">Loading matches...</div>
+    </div>
+
+    <div class="box">
+      <h2>Pending Wallet Deposits (Approval Pass Required)</h2>
+      <div id="admin-deposits">Loading deposits...</div>
+    </div>
+
+    <div class="box">
+      <h2>Banned Accounts Slot (Admin Hard Pass Required)</h2>
+      <div class="grp">
+        <label>Active Players (Hack / Rule Break Par Ban Karein)</label>
+        <div id="all-users-quick">Loading players...</div>
+      </div>
+      <hr style="border-color:#334155;margin:12px 0" />
+      <div style="font-size:12px;font-weight:800;color:#f87171;margin-bottom:8px">Banned Accounts List</div>
+      <div id="banned-users-list">No banned accounts.</div>
+    </div>
+  </div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({apiKey:"AIzaSyAf1K9PbzcqUYqtNekYxjj3A5zQMM6dTWo",authDomain:"tnm-esports.firebaseapp.com",projectId:"tnm-esports",storageBucket:"tnm-esports.firebasestorage.app",messagingSenderId:"247988628432",appId:"1:247988628432:web:98733c8a9869264f5ea7d5"});
+    const db = getFirestore(app);
+    let latestMatches = [];
+
+    // Apni authorized Google ID yahan lowercase mein set karein
+    const ALLOWED_ADMIN_EMAIL = "youradmin@gmail.com";
+
+    // Hard Pass: Admin Panel access / reset / sensitive account actions
+    let adminPanelHardPass = ["Nx9#", "vR4$", "kL8!zP"].join("");
+
+    // Approval Pass: Wallet mein paise/coins add ya approve karne ke liye
+    let walletApprovalPass = ["17", "14", "77"].join("");
+
+    let failCount = 0;
+    let lockUntil = 0;
+    let approvalOtp = "";
+
+    function verifyHardPass(msg){
+      const now = Date.now();
+      if(now < lockUntil){
+        const secLeft = Math.ceil((lockUntil - now) / 1000);
+        alert("3 baar galat password! " + secLeft + " sec baad try karein.");
+        return false;
+      }
+      const inp = prompt(msg || "Admin Hard Password daalein:");
+      if(inp === null) return false;
+      if(inp.trim() === adminPanelHardPass){
+        failCount = 0;
+        return true;
+      }
+      failCount++;
+      if(failCount >= 3){
+        lockUntil = Date.now() + 5 * 60 * 1000;
+        failCount = 0;
+        alert("3 baar galat password! 5 minute ke liye lock laga diya gaya hai.");
+      } else {
+        alert("Galat password! (" + failCount + "/3 try)");
+      }
+      return false;
+    }
+
+    function verifyApprovalPass(msg){
+      const inp = prompt(msg || "Approval Pass daalein (Wallet mein paise add karne ke liye):");
+      if(inp === null) return false;
+      if(inp.trim() !== walletApprovalPass){
+        alert("Galat Approval Pass! Paise add/approve nahi honge.");
+        return false;
+      }
+      return true;
+    }
+
+    window.toggleApprovalPinBox = () => {
+      const box = document.getElementById("chg-app-pin-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    };
+
+    window.sendApprovalPinOtp = () => {
+      const g = (document.getElementById("app-pin-google").value || "").trim().toLowerCase();
+      if(!g || g !== ALLOWED_ADMIN_EMAIL.toLowerCase()){
+        return alert("Sirf tumhari authorized Google ID se hi OTP bheja jayega!");
+      }
+      approvalOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("app-pin-otp-step").style.display = "block";
+      alert("OTP: " + approvalOtp + " (OTP + New Approval Pass daal kar save karein)");
+    };
+
+    window.saveNewApprovalPin = () => {
+      const g = (document.getElementById("app-pin-google").value || "").trim().toLowerCase();
+      const otp = (document.getElementById("app-pin-otp").value || "").trim();
+      const newPin = (document.getElementById("app-pin-new").value || "").trim();
+
+      if(g !== ALLOWED_ADMIN_EMAIL.toLowerCase()) return alert("Google ID match nahi kar rahi!");
+      if(!approvalOtp || otp !== approvalOtp) return alert("Galat OTP!");
+      if(newPin.length < 4) return alert("Naya approval pass kam se kam 4 characters ka rakhein.");
+
+      walletApprovalPass = newPin;
+      approvalOtp = "";
+      document.getElementById("app-pin-otp").value = "";
+      document.getElementById("app-pin-new").value = "";
+      document.getElementById("app-pin-otp-step").style.display = "none";
+      document.getElementById("chg-app-pin-box").style.display = "none";
+      alert("Approval Pass successfully change ho gaya!");
+    };
+
+    document.getElementById("create-match-form").onsubmit = async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "matches"), {
+        mode: document.getElementById("m-mode").value,
+        title: document.getElementById("m-title").value.trim(),
+        time: document.getElementById("m-time").value.trim(),
+        map: document.getElementById("m-map").value.trim().toUpperCase(),
+        entryFee: Number(document.getElementById("m-fee").value || 0),
+        prize: Number(document.getElementById("m-prize").value || 0),
+        perKill: Number(document.getElementById("m-kill").value || 0),
+        maxSlots: Number(document.getElementById("m-slots").value || 48),
+        prizeDetails: document.getElementById("m-prize-details").value.trim(),
+        status: "UPCOMING",
+        ended: false,
+        roomId: "",
+        roomPass: "",
+        joinedPlayers: [],
+        registrations: [],
+        createdAt: Date.now()
+      });
+      alert("Match Published!");
+      e.target.reset();
+      document.getElementById("m-map").value = "BERMUDA";
+      document.getElementById("m-fee").value = "0";
+      document.getElementById("m-prize").value = "100";
+      document.getElementById("m-kill").value = "5";
+      document.getElementById("m-slots").value = "48";
+    };
+
+    window.saveIDP = async (id) => {
+      const rid = document.getElementById("rid-" + id).value.trim();
+      const rps = document.getElementById("rps-" + id).value.trim();
+      await updateDoc(doc(db, "matches", id), { roomId: rid, roomPass: rps });
+      alert("Room ID & Pass Sent!");
+    };
+
+    window.markMatchEnded = async (id) => {
+      await updateDoc(doc(db, "matches", id), { status: "RESULTS", ended: true });
+      alert("Match moved to RESULTS! Ab neeche players ke coins bhej sakte ho.");
+    };
+
+    window.sendPlayerCoins = async (matchId, userId, idx) => {
+      if(!verifyApprovalPass("Approval Pass daalein (Winnings coins wallet mein bhejne ke liye):")) return;
+      const amtInput = document.getElementById("win-" + matchId + "-" + idx);
+      const coins = Number(amtInput ? amtInput.value : 0);
+      if(!userId || coins <= 0){ alert("Sahi coin/rupaye amount daalo (0 se zyada)."); return; }
+
+      await updateDoc(doc(db, "users", userId), { balance: increment(coins) });
+
+      const m = latestMatches.find(x => x.id === matchId);
+      if(m && Array.isArray(m.registrations)){
+        const regs = [...m.registrations];
+        const rIdx = regs.findIndex(r => r.userId === userId);
+        if(rIdx >= 0){
+          const prevWon = Number(regs[rIdx].wonCoins || 0);
+          regs[rIdx] = { ...regs[rIdx], wonCoins: prevWon + coins };
+          await updateDoc(doc(db, "matches", matchId), { registrations: regs, status: "RESULTS", ended: true });
+        }
+      }
+      alert("Approval Verified! ₹" + coins + " coins player ke wallet mein bhej diye gaye!");
+    };
+
+    window.deleteMatch = async (id) => {
+      await deleteDoc(doc(db, "matches", id));
+    };
+
+    window.approveDep = async (depId, userId, amount) => {
+      if(!verifyApprovalPass("Approval Pass daalein (Deposit approve karne ke liye):")) return;
+      await updateDoc(doc(db, "users", userId), { balance: increment(Number(amount || 0)) });
+      await updateDoc(doc(db, "deposits", depId), { status: "approved", approvedAt: Date.now() });
+      alert("Approval Verified! Balance wallet mein add ho gaya.");
+    };
+
+    window.rejectDep = async (depId) => {
+      await updateDoc(doc(db, "deposits", depId), { status: "rejected" });
+    };
+
+    window.banPlayerAccount = async (uid) => {
+      await updateDoc(doc(db, "users", uid), { banned: true, bannedAt: Date.now() });
+      alert("Player ban kar diya gaya! Ab Banned Accounts Slot mein aa gaya hai.");
+    };
+
+    window.deductBannedBalance = async (uid, currentBal) => {
+      const bal = Number(currentBal || 0);
+      if(bal <= 0) return alert("Is account ke wallet mein ₹0 hai.");
+      if(!verifyHardPass("Admin Hard Password daalein (Wallet se balance nikalne ke liye):")) return;
+
+      const raw = prompt("Kitna balance nikalna hai? (Max ₹" + bal + "):");
+      if(raw === null) return;
+      const amt = Number(raw);
+      if(Number.isNaN(amt) || amt <= 0 || amt > bal){
+        return alert("1 se ₹" + bal + " ke beech sahi amount daalein.");
+      }
+      await updateDoc(doc(db, "users", uid), {
+        balance: increment(-amt),
+        seizedTotal: increment(amt)
+      });
+      alert("Verified! ₹" + amt + " wallet se nikal liya gaya.");
+    };
+
+    window.openBannedAccount = async (uid) => {
+      if(!verifyHardPass("Admin Hard Password daalein (Account kholne / unban karne ke liye):")) return;
+      await updateDoc(doc(db, "users", uid), { banned: false, unbannedAt: Date.now() });
+      alert("Verified! Account open (Unbanned) kar diya gaya hai.");
+    };
+
+    onSnapshot(collection(db, "matches"), (snap) => {
+      latestMatches = [];
+      snap.forEach((d) => latestMatches.push({ id: d.id, ...d.data() }));
+
+      const el = document.getElementById("admin-matches");
+      if (!latestMatches.length) { el.innerHTML = "<p style='font-size:12px;color:#94a3b8'>No matches yet.</p>"; return; }
+      el.innerHTML = "";
+
+      latestMatches.forEach((m) => {
+        const id = m.id;
+        const regs = m.registrations || [];
+        const cnt = regs.length ? regs.reduce((s, r) => s + 1 + ((r.teammates && r.teammates.length) || 0), 0) : (m.joinedPlayers || []).length;
+
+        let slotNum = 1;
+        const playersHtml = regs.length
+          ? regs.map((r, i) => {
+              const sNo = slotNum;
+              slotNum += 1 + ((r.teammates && r.teammates.length) || 0);
+              const already = Number(r.wonCoins || 0);
+              return `
+                <div class="win-row">
+                  <div>
+                    <b>Slot #${sNo} • ${r.ign || "Player"}</b>
+                    <span style="color:#94a3b8">(UID: ${r.ffUid || "--"})</span>
+                    ${already > 0 ? `<span style="color:#4ade80;font-weight:800"> • Sent: ₹${already}</span>` : ""}
+                  </div>
+                  <input type="number" id="win-${id}-${i}" min="0" placeholder="Total ₹" />
+                  <button type="button" class="btn btn-g btn-sm" onclick="sendPlayerCoins('${id}','${r.userId}',${i})">SEND COINS</button>
+                </div>
+              `;
+            }).join("")
+          : `<div style="font-size:11px;color:#94a3b8;margin-top:6px">Koi player join nahi hua abhi tak.</div>`;
+
+        const div = document.createElement("div");
+        div.className = "m-item";
+        div.innerHTML = `
+          <div class="m-top">
+            <div><span class="tag">${m.mode || "MODE"}</span> <b>${m.title || ""}</b></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:12px;color:#38bdf8;font-weight:800">${cnt}/${m.maxSlots || 48} Joined</span>
+              <button type="button" class="btn btn-y btn-sm" onclick="markMatchEnded('${id}')">END MATCH</button>
+              <button type="button" class="btn btn-r btn-sm" onclick="deleteMatch('${id}')">DEL</button>
+            </div>
+          </div>
+          <div style="font-size:11px;color:#94a3b8">Time: ${m.time || ""} • Fee: ₹${m.entryFee || 0} • Prize: ₹${m.prize || 0} • Status: ${m.status || "UPCOMING"}</div>
+          <div class="idp-row">
+            <input type="text" id="rid-${id}" value="${m.roomId || ""}" placeholder="Room ID" />
+            <input type="text" id="rps-${id}" value="${m.roomPass || ""}" placeholder="Password" />
+            <button type="button" class="btn btn-sm" onclick="saveIDP('${id}')">SEND IDP</button>
+          </div>
+          <div class="win-box">
+            <div style="font-size:11.5px;font-weight:800;color:#fbbf24">Match End Winnings / Coins Payout</div>
+            ${playersHtml}
+          </div>
+        `;
+        el.appendChild(div);
+      });
+    });
+
+    onSnapshot(collection(db, "deposits"), (snap) => {
+      const el = document.getElementById("admin-deposits");
+      const rows = [];
+      snap.forEach((d) => { if (d.data().status === "pending") rows.push({ id: d.id, ...d.data() }); });
+      if (!rows.length) { el.innerHTML = "<p style='font-size:12px;color:#94a3b8'>No pending UPI ID requests.</p>"; return; }
+      el.innerHTML = rows.map((r) => `
+        <div class="dep-row">
+          <div>
+            <span class="tag">${r.playerNo || "NX-USER"}</span> <b>${r.ign || "Player"}</b> • <span style="color:#4ade80;font-weight:800">₹${r.amount}</span><br>
+            <span style="color:#94a3b8">UPI ID: ${r.utr || ""}</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn btn-g btn-sm" onclick="approveDep('${r.id}','${r.userId}',${r.amount})">APPROVE</button>
+            <button type="button" class="btn btn-r btn-sm" onclick="rejectDep('${r.id}')">REJECT</button>
+          </div>
+        </div>
+      `).join("");
+    });
+
+    onSnapshot(collection(db, "users"), (snap) => {
+      const users = [];
+      snap.forEach((d) => users.push({ id: d.id, ...d.data() }));
+
+      const activeBox = document.getElementById("all-users-quick");
+      const activeUsers = users.filter(u => u.banned !== true);
+      activeBox.innerHTML = activeUsers.length
+        ? activeUsers.map(u => `
+            <div class="dep-row">
+              <div>
+                <span class="tag">NX-${u.playerNo || "0000"}</span> <b>${u.ign || "Player"}</b> • <span style="color:#4ade80;font-weight:800">₹${u.balance || 0}</span><br>
+                <span style="color:#94a3b8">${u.email || ""}</span>
+              </div>
+              <button type="button" class="btn btn-r btn-sm" onclick="banPlayerAccount('${u.id}')">BAN</button>
+            </div>
+          `).join("")
+        : "<p style='font-size:12px;color:#94a3b8'>Koi active player nahi hai.</p>";
+
+      const banBox = document.getElementById("banned-users-list");
+      const bannedUsers = users.filter(u => u.banned === true);
+      banBox.innerHTML = bannedUsers.length
+        ? bannedUsers.map(u => `
+            <div class="dep-row" style="border-color:#ef4444">
+              <div>
+                <span class="tag" style="background:#dc2626">BANNED • NX-${u.playerNo || "0000"}</span> <b>${u.ign || "Player"}</b> • <span style="color:#fbbf24;font-weight:800">Wallet: ₹${u.balance || 0}</span><br>
+                <span style="color:#94a3b8">${u.email || ""}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn btn-y btn-sm" onclick="deductBannedBalance('${u.id}', ${Number(u.balance || 0)})">TAKE ₹</button>
+                <button type="button" class="btn btn-g btn-sm" onclick="openBannedAccount('${u.id}')">OPEN ID</button>
+              </div>
+            </div>
+          `).join("")
+        : "<p style='font-size:12px;color:#94a3b8'>No banned accounts.</p>";
+    });
+  </script>
+</body>
+</html>
