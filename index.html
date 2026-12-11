@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NETROX ESPORTS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #f3f5f8; color: #111827; min-height: 100vh; overflow-x: hidden; }
+    #offline-screen { position: fixed; inset: 0; background: #07090d; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    .spinner { width: 44px; height: 44px; border: 4px solid rgba(37, 99, 235, 0.2); border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #offline-screen p { font-size: 15px; color: #e5e7eb; }
+    #loader-screen { position: fixed; inset: 0; background: #f3f5f8; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .auth-wrapper { min-height: 100vh; display: none; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(180deg, #e8eef7 0%, #f3f5f8 100%); }
+    .auth-card { width: 100%; max-width: 400px; background: #ffffff; border-radius: 20px; padding: 26px 22px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+    .brand-logo-circle { width: 54px; height: 54px; background: #2563eb; color: #fff; font-weight: 900; font-size: 21px; border-radius: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    .brand-title { text-align: center; font-size: 21px; font-weight: 800; }
+    .brand-sub { text-align: center; font-size: 13px; color: #6b7280; margin-bottom: 18px; }
+    .tabs { display: flex; background: #f1f5f9; border-radius: 11px; padding: 4px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 9px; border: none; background: transparent; color: #64748b; font-weight: 700; font-size: 13px; border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; color: #ffffff; }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+    .input-group input { width: 100%; padding: 11px 13px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; color: #111827; font-size: 14px; outline: none; }
+    .primary-btn { width: 100%; padding: 12px; background: #2563eb; border: none; border-radius: 11px; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    .secondary-btn { width: 100%; padding: 11px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 11px; color: #111827; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .forgot-link { display: block; text-align: right; font-size: 12px; font-weight: 700; color: #2563eb; background: none; border: none; margin: -4px 0 12px auto; cursor: pointer; }
+    .msg-box { margin-top: 10px; font-size: 12.5px; text-align: center; color: #dc2626; min-height: 16px; line-height: 1.4; }
+    .otp-notice { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px; border-radius: 11px; font-size: 12.5px; margin-bottom: 12px; line-height: 1.4; }
+    #app-screen { display: none; padding-bottom: 82px; max-width: 520px; margin: 0 auto; }
+    .top-header { padding: 13px 16px 9px; display: flex; justify-content: space-between; align-items: center; background: #f3f5f8; position: sticky; top: 0; z-index: 90; }
+    .user-left { display: flex; align-items: center; gap: 10px; }
+    .avatar-circle { width: 42px; height: 42px; border-radius: 50%; background: #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.07); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 17px; color: #2563eb; }
+    .welcome-txt { font-size: 12px; color: #6b7280; }
+    .user-name-txt { font-size: 15px; font-weight: 800; }
+    .coin-pill { background: #ffffff; border: 1px solid #e5e7eb; padding: 6px 13px; border-radius: 999px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .coin-icon { width: 19px; height: 19px; background: #facc15; color: #854d0e; border-radius: 50%; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .coin-val { font-size: 14px; font-weight: 800; }
+    .hero-wrap { padding: 4px 16px 14px; }
+    .support-banner { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%); border-radius: 16px; padding: 15px 16px; color: #ffffff; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sb-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; background: rgba(255,255,255,0.16); padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 5px; }
+    .sb-title { font-size: 15px; font-weight: 900; line-height: 1.2; }
+    .sb-sub { font-size: 11.5px; color: #dbeafe; margin-top: 3px; }
+    .sb-num-box { background: #ffffff; color: #0f172a; padding: 8px 11px; border-radius: 11px; text-align: center; flex-shrink: 0; }
+    .sb-num-lbl { font-size: 9px; font-weight: 800; color: #2563eb; text-transform: uppercase; }
+    .sb-num-val { font-size: 13px; font-weight: 900; margin-top: 2px; user-select: all; }
+    .sec-head { text-align: center; margin: 10px 0 12px; }
+    .sec-head h2 { font-size: 17px; font-weight: 800; }
+    .sec-head p { font-size: 12px; color: #6b7280; }
+    .contest-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; padding: 0 16px 16px; }
+    .contest-box { background: #ffffff; border-radius: 15px; padding: 16px 8px; text-align: center; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); cursor: pointer; border: 2px solid transparent; }
+    .contest-box.selected { border-color: #2563eb; }
+    .c-icon { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #ffffff; font-weight: 800; }
+    .c-red { background: #ef4444; }
+    .c-orange { background: #f59e0b; }
+    .c-green { background: transparent; color: #16a34a; font-size: 22px; }
+    .contest-box span { font-size: 13px; font-weight: 700; color: #1f2937; }
+    .poster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px 16px; }
+    .poster-card { background: #ffffff; border-radius: 13px; overflow: hidden; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); cursor: pointer; border: 2px solid transparent; }
+    .poster-card.selected { border-color: #2563eb; }
+    .poster-art { height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 8px 4px; color: #ffffff; }
+    .art-blue { background: radial-gradient(circle at 50% 35%, #0284c7, #1e1b4b 80%); }
+    .art-fire { background: radial-gradient(circle at 50% 35%, #7e22ce, #1e1b4b 80%); }
+    .art-vs   { background: radial-gradient(circle at 50% 35%, #ca8a04, #422006 80%); }
+    .art-silhouette { font-size: 28px; margin-bottom: 2px; }
+    .art-big-label { font-size: 12px; font-weight: 900; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
+    .poster-footer { padding: 7px 4px; text-align: center; font-size: 10px; font-weight: 800; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .matches-wrap { padding: 4px 16px 20px; }
+    .filter-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .filter-pill { font-size: 12px; font-weight: 700; color: #2563eb; background: #dbeafe; padding: 4px 10px; border-radius: 99px; }
+    .reset-filter { font-size: 12px; color: #6b7280; background: none; border: none; font-weight: 600; cursor: pointer; }
+    .match-card { background: #ffffff; border-radius: 15px; padding: 14px; margin-bottom: 11px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
+    .m-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .m-badge { background: #eff6ff; color: #2563eb; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; }
+    .m-time { font-size: 12px; color: #6b7280; font-weight: 600; }
+    .m-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+    .m-grid { display: grid; grid-template-columns: repeat(3, 1fr); background: #f8fafc; border-radius: 9px; padding: 8px; text-align: center; margin-bottom: 11px; }
+    .m-lbl { font-size: 10px; font-weight: 700; color: #6b7280; }
+    .m-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .join-btn { width: 100%; padding: 11px; background: #2563eb; border: none; border-radius: 10px; color: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .join-btn.joined { background: #16a34a; }
+    .room-box { margin-top: 9px; background: #fefce8; border: 1px dashed #eab308; padding: 8px; border-radius: 8px; font-size: 12px; color: #854d0e; text-align: center; font-weight: 600; }
+    .empty-box { background: #ffffff; border-radius: 15px; padding: 24px 14px; text-align: center; color: #6b7280; font-size: 13px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e5e7eb; display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 0 10px; z-index: 200; max-width: 520px; margin: 0 auto; }
+    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #6b7280; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active { color: #2563eb; font-weight: 800; }
+    .page-section { display: none; padding: 16px; }
+    .white-card { background: #ffffff; border-radius: 15px; padding: 16px; margin-bottom: 13px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
+    .qr-frame { background: #ffffff; border: 2px solid #e5e7eb; padding: 10px; border-radius: 13px; display: inline-block; margin: 9px 0; }
+    .qr-frame img { width: 185px; height: 185px; display: block; }
+    .upi-box { background: #f1f5f9; padding: 9px 11px; border-radius: 9px; display: flex; justify-content: space-between; align-items: center; margin: 8px 0 12px; font-size: 13px; font-weight: 700; }
+    .copy-mini { background: #2563eb; color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 11px; }
+    .chip-btn { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 7px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="offline-screen"><div class="spinner"></div><p>You are currently offline. Turn on internet.</p></div>
+  <div id="loader-screen"><div class="spinner"></div><p style="font-size:13px; color:#6b7280;">Loading Netrox Esports...</p></div>
+
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-logo-circle">NX</div>
+      <div class="brand-title">NETROX ESPORTS</div>
+      <div class="brand-sub">Official Free Fire Tournaments</div>
+
+      <div id="login-signup-box">
+        <div class="tabs">
+          <button type="button" id="tab-login" class="tab-btn active" onclick="setAuthMode(false)">Login</button>
+          <button type="button" id="tab-signup" class="tab-btn" onclick="setAuthMode(true)">Sign Up</button>
+        </div>
+        <form id="auth-form">
+          <div class="input-group" id="name-group" style="display:none;"><label>Your Name</label><input type="text" id="ign-input" placeholder="Enter your name" /></div>
+          <div class="input-group"><label>Gmail Address</label><input type="email" id="email-input" placeholder="Enter your Gmail" required /></div>
+          <div class="input-group"><label>Password</label><input type="password" id="pass-input" placeholder="Minimum 6 characters" required /></div>
+          <button type="button" id="open-forgot-btn" class="forgot-link" onclick="showForgotBox(true)">Forgot Password?</button>
+          <button type="submit" id="submit-btn" class="primary-btn">LOGIN</button>
+          <div id="auth-msg" class="msg-box"></div>
+        </form>
+      </div>
+
+      <div id="forgot-box" style="display:none;">
+        <h3 style="font-size:16px; margin-bottom:8px; text-align:center;">Reset Password via Gmail</h3>
+        <div class="input-group"><label>Registered Gmail Address</label><input type="email" id="forgot-email" placeholder="Enter your Gmail" /></div>
+        <button type="button" id="send-otp-btn" class="primary-btn">SEND OTP / LINK TO GMAIL</button>
+        <div id="otp-sent-panel" style="display:none; margin-top:12px;">
+          <div class="otp-notice"><strong>OTP / Reset Link is on your Gmail!</strong><br>Open Gmail, tap the link to set a new password, or skip below to login.</div>
+          <button type="button" class="primary-btn" style="background:#16a34a;" onclick="showForgotBox(false)">I CHANGED PASSWORD → LOGIN</button>
+          <button type="button" class="secondary-btn" onclick="showForgotBox(false)">SKIP & GO TO LOGIN</button>
+        </div>
+        <button type="button" class="secondary-btn" onclick="showForgotBox(false)">← Back to Login</button>
+        <div id="forgot-msg" class="msg-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-screen">
+    <div class="top-header">
+      <div class="user-left">
+        <div class="avatar-circle" id="avatar-letter">N</div>
+        <div><div class="welcome-txt">Welcome,</div><div class="user-name-txt" id="display-ign">Player</div></div>
+      </div>
+      <div class="coin-pill" id="top-wallet-pill"><div class="coin-icon">₹</div><div class="coin-val" id="user-balance">0</div></div>
+    </div>
+
+    <div id="view-home">
+      <div class="hero-wrap">
+        <div class="support-banner">
+          <div>
+            <span class="sb-tag">24×7 HELP DESK</span>
+            <div class="sb-title">Netrox Customer Support</div>
+            <div class="sb-sub">Payment ya Room ID issue? WhatsApp par message karein</div>
+          </div>
+          <div class="sb-num-box">
+            <div class="sb-num-lbl">WhatsApp Only</div>
+            <div class="sb-num-val">7906837332</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head"><h2>My Contests</h2><p>Your Tournament Journey</p></div>
+      <div class="contest-row">
+        <div class="contest-box" id="filter-ongoing"><div class="c-icon c-red">▶</div><span>Ongoing</span></div>
+        <div class="contest-box selected" id="filter-upcoming"><div class="c-icon c-orange">🕒</div><span>Upcoming</span></div>
+        <div class="contest-box" id="filter-results"><div class="c-icon c-green">🏆</div><span>Results</span></div>
+      </div>
+
+      <div class="sec-head"><h2>Esport Games</h2><p>Select your mode</p></div>
+      <div class="poster-grid">
+        <div class="poster-card" data-mode="FULL MAP"><div class="poster-art art-blue"><div class="art-silhouette">🗺️</div><div class="art-big-label">FULL MAP</div></div><div class="poster-footer">FULL MAP</div></div>
+        <div class="poster-card" data-mode="CS 1V1"><div class="poster-art art-fire"><div class="art-silhouette">⚡</div><div class="art-big-label">CS 1V1</div></div><div class="poster-footer">CS 1V1</div></div>
+        <div class="poster-card" data-mode="LW 1V1"><div class="poster-art art-vs"><div class="art-silhouette">🐺</div><div class="art-big-label">LW 1V1</div></div><div class="poster-footer">LW 1V1</div></div>
+
+        <div class="poster-card" data-mode="FF SQUAD"><div class="poster-art art-blue"><div class="art-silhouette">🛡️</div><div class="art-big-label">FF SQUAD</div></div><div class="poster-footer">FF SQUAD</div></div>
+        <div class="poster-card" data-mode="CS 1V1 HEAD"><div class="poster-art art-fire"><div class="art-silhouette">🎯</div><div class="art-big-label">1V1 HEAD</div></div><div class="poster-footer">CS 1V1 HEAD</div></div>
+        <div class="poster-card" data-mode="LW HEAD"><div class="poster-art art-vs"><div class="art-silhouette">💀</div><div class="art-big-label">LW HEAD</div></div><div class="poster-footer">LW HEAD</div></div>
+
+        <div class="poster-card" data-mode="BR SURVIVAL"><div class="poster-art art-blue"><div class="art-silhouette">🔥</div><div class="art-big-label">SURVIVAL</div></div><div class="poster-footer">BR SURVIVAL</div></div>
+        <div class="poster-card" data-mode="CS 2V2"><div class="poster-art art-fire"><div class="art-silhouette">⚔️</div><div class="art-big-label">CS 2V2</div></div><div class="poster-footer">CS 2V2</div></div>
+        <div class="poster-card" data-mode="LW 2V2"><div class="poster-art art-vs"><div class="art-silhouette">💥</div><div class="art-big-label">LW 2V2</div></div><div class="poster-footer">LW 2V2</div></div>
+
+        <div class="poster-card" data-mode="SUNDAY SPECIAL"><div class="poster-art art-blue"><div class="art-silhouette">👑</div><div class="art-big-label">SPECIAL</div></div><div class="poster-footer">SUNDAY SPECIAL</div></div>
+        <div class="poster-card" data-mode="CS 2V2 HEAD"><div class="poster-art art-fire"><div class="art-silhouette">🎯</div><div class="art-big-label">2V2 HEAD</div></div><div class="poster-footer">CS 2V2 HEAD</div></div>
+        <div class="poster-card" data-mode="CS 4V4"><div class="poster-art art-vs"><div class="art-silhouette">🏆</div><div class="art-big-label">CS 4V4</div></div><div class="poster-footer">CS 4V4</div></div>
+      </div>
+
+      <div class="matches-wrap" id="matches-anchor">
+        <div class="filter-bar"><span class="filter-pill" id="active-filter-label">All Matches</span><button type="button" class="reset-filter" id="reset-filter-btn">Show All</button></div>
+        <div id="matches-container"><div class="empty-box">Loading tournaments...</div></div>
+      </div>
+    </div>
+
+    <div id="view-rank" class="page-section"><div class="sec-head"><h2>Leaderboard</h2><p>Top Netrox Players</p></div><div id="leaderboard-list"><div class="empty-box">Loading rankings...</div></div></div>
+    <div id="view-offers" class="page-section"><div class="sec-head"><h2>Offers & Bonuses</h2><p>Latest Netrox Rewards</p></div><div class="white-card"><h3 style="font-size:15px; margin-bottom:6px; color:#2563eb;">Welcome Bonus</h3><p style="font-size:13px; color:#4b5563;">Join daily Free Entry scrims and win real wallet cash!</p></div></div>
+
+    <div id="view-wallet" class="page-section">
+      <div class="white-card" style="text-align:center;">
+        <div style="font-size:12px; color:#6b7280; font-weight:700;">WALLET BALANCE</div>
+        <div style="font-size:30px; font-weight:900; color:#16a34a; margin:4px 0 10px;">₹<span id="wallet-page-bal">0</span></div>
+        <p style="font-size:12px; color:#6b7280;">Scan QR with FamPay, GPay, PhonePe or Paytm</p>
+        <div class="qr-frame"><img id="upi-qr-img" src="" alt="UPI QR" /></div>
+        <div class="upi-box"><span>7906837332@fam</span><button type="button" id="copy-upi-btn" class="copy-mini">COPY UPI</button></div>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-val="10">₹10</button>
+          <button type="button" class="chip-btn" data-val="20">₹20</button>
+          <button type="button" class="chip-btn" data-val="50">₹50</button>
+          <button type="button" class="chip-btn" data-val="100">₹100</button>
+        </div>
+        <form id="deposit-form" style="text-align:left;">
+          <div class="input-group"><label>Amount Paid (₹)</label><input type="number" id="dep-amount" placeholder="Enter amount" required /></div>
+          <div class="input-group"><label>12-Digit UTR / Ref No.</label><input type="text" id="dep-utr" placeholder="Paste UPI UTR Number" required /></div>
+          <button type="submit" id="dep-submit-btn" class="primary-btn" style="background:#16a34a;">SUBMIT PAYMENT</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="view-profile" class="page-section">
+      <div class="white-card">
+        <h3 style="font-size:17px; margin-bottom:12px;">My Profile</h3>
+        <p style="font-size:13px; margin-bottom:8px;"><strong>Name:</strong> <span id="prof-ign">--</span></p>
+        <p style="font-size:13px; margin-bottom:16px;"><strong>Gmail:</strong> <span id="prof-email">--</span></p>
+        <button type="button" id="profile-reset-pass-btn" class="secondary-btn" style="margin-bottom:10px;">Change Password (Send Gmail Link)</button>
+        <button type="button" id="logout-btn" class="primary-btn" style="background:#dc2626;">LOGOUT</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button type="button" class="nav-item" data-tab="rank"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Rank</span></button>
+      <button type="button" class="nav-item" data-tab="offers"><svg viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Offers</span></button>
+      <button type="button" class="nav-item active" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Home</span></button>
+      <button type="button" class="nav-item" data-tab="wallet"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/></svg><span>Wallet</span></button>
+      <button type="button" class="nav-item" data-tab="profile"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+    </div>
+  </div>
+  <script>
+    window.isSignup = false;
+    window.setAuthMode = function (signup) {
+      window.isSignup = signup;
+      document.getElementById("tab-login").classList.toggle("active", !signup);
+      document.getElementById("tab-signup").classList.toggle("active", signup);
+      document.getElementById("name-group").style.display = signup ? "block" : "none";
+      document.getElementById("submit-btn").textContent = signup ? "CREATE ACCOUNT" : "LOGIN";
+      document.getElementById("auth-msg").textContent = "";
+    };
+    window.showForgotBox = function (show) {
+      document.getElementById("login-signup-box").style.display = show ? "none" : "block";
+      document.getElementById("forgot-box").style.display = show ? "block" : "none";
+      if (show) document.getElementById("forgot-email").value = document.getElementById("email-input").value;
+    };
+    setTimeout(function () {
+      var l = document.getElementById("loader-screen"), a = document.getElementById("app-screen"), u = document.getElementById("auth-screen");
+      if (l && l.style.display !== "none") { l.style.display = "none"; if (a.style.display !== "block") u.style.display = "flex"; }
+    }, 3000);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, addDoc, onSnapshot, updateDoc, arrayUnion, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_UPI_ID = "7906837332@fam";
+    const offlineScreen = document.getElementById("offline-screen");
+    function netCheck() { offlineScreen.style.display = navigator.onLine ? "none" : "flex"; }
+    window.addEventListener("online", netCheck); window.addEventListener("offline", netCheck); netCheck();
+
+    const app = initializeApp({
+      apiKey: "AIzaSyAf1K9PbzcqUYqtNekYxjj3A5zQMM6dTWo",
+      authDomain: "tnm-esports.firebaseapp.com",
+      projectId: "tnm-esports",
+      storageBucket: "tnm-esports.firebasestorage.app",
+      messagingSenderId: "247988628432",
+      appId: "1:247988628432:web:98733c8a9869264f5ea7d5"
+    });
+    const auth = getAuth(app), db = getFirestore(app);
+
+    const views = { home: document.getElementById("view-home"), rank: document.getElementById("view-rank"), offers: document.getElementById("view-offers"), wallet: document.getElementById("view-wallet"), profile: document.getElementById("view-profile") };
+    function switchTab(t) {
+      Object.keys(views).forEach(k => views[k].style.display = k === t ? "block" : "none");
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("top-wallet-pill").addEventListener("click", () => switchTab("wallet"));
+
+    const qrImg = document.getElementById("upi-qr-img"), depAmt = document.getElementById("dep-amount");
+    function updateQR(a) {
+      let u = `upi://pay?pa=${ADMIN_UPI_ID}&pn=Netrox%20Esports&cu=INR`;
+      if (a && Number(a) > 0) u += `&am=${Number(a)}`;
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(u)}`;
+    }
+    updateQR("");
+    depAmt.addEventListener("input", () => updateQR(depAmt.value));
+    document.querySelectorAll(".chip-btn").forEach(c => c.addEventListener("click", () => { depAmt.value = c.dataset.val; updateQR(c.dataset.val); }));
+    document.getElementById("copy-upi-btn").addEventListener("click", () => { navigator.clipboard.writeText(ADMIN_UPI_ID); alert("UPI Copied: " + ADMIN_UPI_ID); });
+
+    let curUser = null, curData = null, allMatches = [], modeFilter = "ALL", contestTab = "UPCOMING";
+    const subBtn = document.getElementById("submit-btn"), authMsg = document.getElementById("auth-msg");
+
+    document.getElementById("send-otp-btn").addEventListener("click", async () => {
+      const fEmail = document.getElementById("forgot-email").value.trim(), fMsg = document.getElementById("forgot-msg");
+      if (!fEmail) { fMsg.textContent = "Please enter your Gmail first."; return; }
+      try {
+        await sendPasswordResetEmail(auth, fEmail);
+        fMsg.textContent = "";
+        document.getElementById("otp-sent-panel").style.display = "block";
+      } catch (err) { fMsg.textContent = err.message.replace("Firebase: ", ""); }
+    });
+
+    document.getElementById("profile-reset-pass-btn").addEventListener("click", async () => {
+      if (!curUser?.email) return;
+      await sendPasswordResetEmail(auth, curUser.email);
+      alert("Password reset link sent to your Gmail: " + curUser.email);
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email-input").value.trim(), pass = document.getElementById("pass-input").value.trim(), name = document.getElementById("ign-input").value.trim();
+      authMsg.textContent = ""; subBtn.disabled = true; subBtn.textContent = "Please wait...";
+      try {
+        if (window.isSignup) {
+          if (!name) throw new Error("Please enter your Name.");
+          const c = await createUserWithEmailAndPassword(auth, email, pass);
+          await setDoc(doc(db, "users", c.user.uid), { ign: name, email, balance: 0, createdAt: Date.now() });
+        } else { await signInWithEmailAndPassword(auth, email, pass); }
+      } catch (err) { authMsg.textContent = err.message.replace("Firebase: ", ""); }
+      finally { subBtn.disabled = false; subBtn.textContent = window.isSignup ? "CREATE ACCOUNT" : "LOGIN"; }
+    });
+
+    document.getElementById("deposit-form").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!curUser) return;
+      const amount = Number(depAmt.value), utr = document.getElementById("dep-utr").value.trim();
+      if (amount <= 0 || utr.length < 6) return alert("Enter valid Amount & UTR.");
+      const b = document.getElementById("dep-submit-btn"); b.disabled = true; b.textContent = "Submitting...";
+      try {
+        await addDoc(collection(db, "deposits"), { userId: curUser.uid, ign: curData?.ign || "Player", ffUid: curUser.email, amount, utr, status: "pending", createdAt: Date.now() });
+        alert("Payment Submitted! Admin will verify soon."); e.target.reset(); updateQR("");
+      } catch (err) { alert("Error: " + err.message); }
+      finally { b.disabled = false; b.textContent = "SUBMIT PAYMENT"; }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+    document.querySelectorAll(".poster-card").forEach(c => c.addEventListener("click", () => {
+      document.querySelectorAll(".poster-card").forEach(x => x.classList.remove("selected")); c.classList.add("selected");
+      modeFilter = c.dataset.mode; document.getElementById("active-filter-label").textContent = modeFilter + " Matches"; renderMatches();
+      document.getElementById("matches-anchor").scrollIntoView({ behavior: "smooth" });
+    }));
+
+    document.getElementById("reset-filter-btn").addEventListener("click", () => {
+      modeFilter = "ALL"; contestTab = "UPCOMING"; document.querySelectorAll(".poster-card").forEach(x => x.classList.remove("selected"));
+      document.getElementById("active-filter-label").textContent = "All Matches"; renderMatches();
+    });
+
+    function setCTab(t, id) {
+      contestTab = t; ["filter-ongoing", "filter-upcoming", "filter-results"].forEach(i => document.getElementById(i).classList.remove("selected"));
+      document.getElementById(id).classList.add("selected"); document.getElementById("active-filter-label").textContent = t + " Contests"; renderMatches();
+    }
+    document.getElementById("filter-ongoing").addEventListener("click", () => setCTab("ONGOING", "filter-ongoing"));
+    document.getElementById("filter-upcoming").addEventListener("click", () => setCTab("UPCOMING", "filter-upcoming"));
+    document.getElementById("filter-results").addEventListener("click", () => setCTab("RESULTS", "filter-results"));
+
+    function renderMatches() {
+      const box = document.getElementById("matches-container"); if (!curUser) return;
+      let list = allMatches.filter(m => (modeFilter === "ALL" || (m.mode || "").toUpperCase() === modeFilter.toUpperCase()) && (contestTab !== "ONGOING" || (m.joinedPlayers || []).includes(curUser.uid)));
+      if (!list.length) { box.innerHTML = `<div class="empty-box">No matches found in this category.</div>`; return; }
+      box.innerHTML = "";
+      list.forEach(m => {
+        const pl = m.joinedPlayers || [], joined = pl.includes(curUser.uid), max = m.maxSlots || 48, fee = Number(m.entryFee || 0);
+        const card = document.createElement("div"); card.className = "match-card";
+        card.innerHTML = `<div class="m-top"><span class="m-badge">${m.mode || "FF SQUAD"}</span><span class="m-time">${m.time || "Upcoming"}</span></div><div class="m-title">${m.title || "Netrox Scrim"}</div><div class="m-grid"><div><div class="m-lbl">PRIZE</div><div class="m-val" style="color:#16a34a;">₹${m.prize || 0}</div></div><div><div class="m-lbl">ENTRY</div><div class="m-val">${fee === 0 ? "FREE" : "₹" + fee}</div></div><div><div class="m-lbl">SLOTS</div><div class="m-val">${pl.length}/${max}</div></div></div><button class="join-btn ${joined ? "joined" : ""}" id="btn-${m.id}">${joined ? "✓ JOINED" : (pl.length >= max ? "FULL" : "JOIN MATCH")}</button>${joined && m.roomId ? `<div class="room-box">Room ID: <b>${m.roomId}</b> | Pass: <b>${m.roomPass || "Wait"}</b></div>` : ""}`;
+        box.appendChild(card);
+        if (!joined && pl.length < max) {
+          document.getElementById(`btn-${m.id}`).addEventListener("click", async () => {
+            if ((curData ? Number(curData.balance || 0) : 0) < fee) { alert("Low balance! Add money in Wallet."); switchTab("wallet"); return; }
+            if (fee > 0) await updateDoc(doc(db, "users", curUser.uid), { balance: increment(-fee) });
+            await updateDoc(doc(db, "matches", m.id), { joinedPlayers: arrayUnion(curUser.uid) });
+          });
+        }
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      document.getElementById("loader-screen").style.display = "none";
+      if (user) {
+        curUser = user; document.getElementById("auth-screen").style.display = "none"; document.getElementById("app-screen").style.display = "block";
+        onSnapshot(doc(db, "users", user.uid), s => {
+          if (s.exists()) {
+            curData = s.data(); const ign = curData.ign || "Player", bal = curData.balance || 0;
+            document.getElementById("display-ign").textContent = ign; document.getElementById("avatar-letter").textContent = ign.charAt(0).toUpperCase();
+            document.getElementById("user-balance").textContent = bal; document.getElementById("wallet-page-bal").textContent = bal;
+            document.getElementById("prof-ign").textContent = ign; document.getElementById("prof-email").textContent = curData.email || user.email;
+          }
+        });
+        onSnapshot(collection(db, "matches"), s => { allMatches = []; s.forEach(d => allMatches.push({ id: d.id, ...d.data() })); renderMatches(); });
+        onSnapshot(collection(db, "users"), s => {
+          const lb = document.getElementById("leaderboard-list"), u = []; s.forEach(d => u.push(d.data())); u.sort((a, b) => (b.balance || 0) - (a.balance || 0)); lb.innerHTML = "";
+          u.slice(0, 15).forEach((x, i) => { const r = document.createElement("div"); r.className = "white-card"; r.style.cssText = "display:flex;justify-content:space-between;align-items:center;"; r.innerHTML = `<div><strong>#${i + 1} ${x.ign || "Player"}</strong></div><div style="font-weight:800;color:#16a34a;">₹${x.balance || 0}</div>`; lb.appendChild(r); });
+        });
+      } else { curUser = null; document.getElementById("app-screen").style.display = "none"; document.getElementById("auth-screen").style.display = "flex"; }
+    });
+  </script>
+</body>
+</html>
