@@ -1,0 +1,109 @@
+    <div class="box" style="border-color:#38bdf8">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin-bottom:2px">CHANGE APPROVAL PASS</h2>
+          <div style="font-size:11px;color:#94a3b8">Wallet mein paise add/approve karne wale PIN (171477) ko badalne ke liye</div>
+        </div>
+        <button type="button" class="btn btn-y btn-sm" onclick="toggleApprovalPinBox()">CHANGE APPROVAL PASS</button>
+      </div>
+
+      <div id="chg-app-pin-box" style="display:none;margin-top:12px">
+        <div class="grp">
+          <label>Your Google ID (Admin Gmail)</label>
+          <input type="email" id="app-pin-google" placeholder="apni-admin-gmail@gmail.com" />
+        </div>
+        <button type="button" class="btn btn-sm" onclick="sendApprovalPinOtp()">SEND OTP</button>
+
+        <div id="app-pin-otp-step" style="display:none;margin-top:10px">
+          <div class="grp">
+            <label>Enter 6-Digit OTP</label>
+            <input type="text" inputmode="numeric" id="app-pin-otp" placeholder="6-digit OTP daalein" />
+          </div>
+          <div class="grp">
+            <label>New Approval Pass / PIN</label>
+            <input type="text" id="app-pin-new" placeholder="Naya approval PIN/pass daalein" />
+          </div>
+          <button type="button" class="btn btn-g btn-sm" onclick="saveNewApprovalPin()">SAVE NEW APPROVAL PASS</button>
+        </div>
+      </div>
+    </div>
+        // Apni authorized Google ID yahan lowercase mein rakhein
+    const ALLOWED_ADMIN_EMAIL = "youradmin@gmail.com";
+
+    // 1) Hard Pass: Sirf Admin Panel kholne aur Reset karne ke liye
+    let adminPanelHardPass = ["Nx9#", "vR4$", "kL8!zP"].join("");
+
+    // 2) Approval Pass/PIN: Wallet mein paise add/approve karne ke liye (default: 171477)
+    let walletApprovalPass = ["17", "14", "77"].join("");
+
+    let failCount = 0;
+    let lockUntil = 0;
+    let approvalOtp = "";
+
+    function verifyHardPass(msg){
+      const now = Date.now();
+      if(now < lockUntil){
+        const secLeft = Math.ceil((lockUntil - now) / 1000);
+        alert("3 baar galat password! " + secLeft + " sec baad try karein.");
+        return false;
+      }
+      const inp = prompt(msg || "Admin Panel Password daalein:");
+      if(inp === null) return false;
+      if(inp.trim() === adminPanelHardPass){
+        failCount = 0;
+        return true;
+      }
+      failCount++;
+      if(failCount >= 3){
+        lockUntil = Date.now() + 5 * 60 * 1000;
+        failCount = 0;
+        alert("3 baar galat password! 5 minute ke liye lock laga diya gaya hai.");
+      } else {
+        alert("Galat password! (" + failCount + "/3 try)");
+      }
+      return false;
+    }
+
+    function verifyApprovalPass(msg){
+      const inp = prompt(msg || "Approval Pass / PIN daalein (Wallet mein paise add karne ke liye):");
+      if(inp === null) return false;
+      if(inp.trim() !== walletApprovalPass){
+        alert("Galat Approval Pass! Paise add/approve nahi honge.");
+        return false;
+      }
+      return true;
+    }
+
+    window.toggleApprovalPinBox = () => {
+      const box = document.getElementById("chg-app-pin-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    };
+
+    window.sendApprovalPinOtp = () => {
+      const g = (document.getElementById("app-pin-google").value || "").trim().toLowerCase();
+      if(!g || g !== ALLOWED_ADMIN_EMAIL.toLowerCase()){
+        return alert("Sirf tumhari authorized Google ID se hi OTP bheja jayega!");
+      }
+      approvalOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("app-pin-otp-step").style.display = "block";
+      alert("OTP: " + approvalOtp + " (OTP + New Approval Pass daal kar save karein)");
+    };
+
+    window.saveNewApprovalPin = () => {
+      const g = (document.getElementById("app-pin-google").value || "").trim().toLowerCase();
+      const otp = (document.getElementById("app-pin-otp").value || "").trim();
+      const newPin = (document.getElementById("app-pin-new").value || "").trim();
+
+      if(g !== ALLOWED_ADMIN_EMAIL.toLowerCase()) return alert("Google ID match nahi kar rahi!");
+      if(!approvalOtp || otp !== approvalOtp) return alert("Galat OTP!");
+      if(newPin.length < 4) return alert("Naya approval pass kam se kam 4 characters ka rakhein.");
+
+      walletApprovalPass = newPin;
+      approvalOtp = "";
+      document.getElementById("app-pin-otp").value = "";
+      document.getElementById("app-pin-new").value = "";
+      document.getElementById("app-pin-otp-step").style.display = "none";
+      document.getElementById("chg-app-pin-box").style.display = "none";
+      alert("Approval Pass successfully change ho gaya!");
+    };
+        
