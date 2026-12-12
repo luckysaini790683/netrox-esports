@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NETROX ESPORTS • ADMIN PANEL</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 70px; overflow-x: hidden; }
+    .lock-wrap { position: fixed; inset: 0; z-index: 2000; background: #0f172a; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .lock-box { width: 100%; max-width: 360px; background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 24px 18px; text-align: center; }
+    .lock-box h2 { font-size: 20px; font-weight: 900; margin-bottom: 6px; color: #38bdf8; }
+    .lock-box p { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+    #admin-app { display: none; max-width: 680px; margin: 0 auto; padding: 14px; }
+    .top-bar { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .top-bar h1 { font-size: 16px; font-weight: 900; color: #38bdf8; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .atab { padding: 10px 6px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .atab.active { background: #2563eb; border-color: #38bdf8; color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card h3 { font-size: 14px; font-weight: 900; color: #38bdf8; margin-bottom: 10px; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .grp { margin-bottom: 10px; min-width: 0; }
+    .grp label { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .grp input, .grp select { width: 100%; min-width: 0; padding: 10px; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 9px; font-size: 13px; }
+    .room-inp { width: 100%; min-width: 0; padding: 8px 10px; background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; font-size: 13px; }
+    .btn { width: 100%; padding: 10px 12px; border: none; border-radius: 10px; background: #2563eb; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-g { background: #16a34a; }
+    .btn-r { background: #dc2626; }
+    .btn-y { background: #d97706; }
+    .btn-gray { background: #475569; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 11.5px; border-radius: 8px; }
+    .item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 11px; margin-bottom: 10px; }
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .muted { font-size: 11.5px; color: #94a3b8; margin-top: 3px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 800; background: #334155; color: #f8fafc; }
+    .res-sheet-modal { position: fixed; inset: 0; background: #0f172a; z-index: 2500; display: none; overflow-y: auto; padding-bottom: 40px; }
+    .res-sheet-inner { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .res-top-hdr { background: #1e293b; border-bottom: 1px solid #334155; padding: 12px 14px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; }
+    .res-back-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.16); border: none; color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; }
+    .res-info-box { background: #f8fafc; color: #0f172a; border-radius: 16px; padding: 15px; text-align: center; margin-bottom: 12px; }
+    .res-stat-grid { background: #f8fafc; color: #0f172a; border-radius: 16px; padding: 13px 10px; margin-bottom: 14px; display: grid; grid-template-columns: repeat(3,1fr); text-align: center; }
+    .res-sec-purple { background: linear-gradient(90deg,#6d28d9,#7c3aed); color: #fff; text-align: center; padding: 10px; border-radius: 12px 12px 0 0; font-size: 13px; font-weight: 900; }
+    .res-sec-blue { background: #0284c7; color: #fff; padding: 8px 12px; border-radius: 0 0 12px 12px; display: grid; grid-template-columns: 52px 1fr 64px 82px; gap: 6px; font-size: 11.5px; font-weight: 800; margin-bottom: 10px; }
+    .res-edit-row { background: #f8fafc; color: #0f172a; border-radius: 12px; padding: 9px 10px; margin-bottom: 9px; display: grid; grid-template-columns: 52px minmax(0,1fr) 64px 82px; gap: 6px; align-items: center; font-weight: 800; font-size: 13px; }
+    .res-edit-row input { width: 100%; min-width: 0; padding: 6px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; color: #0f172a; font-weight: 900; font-size: 12.5px; text-align: center; }
+    .res-edit-row .rp-name-inp { text-align: left; }
+    .sure-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 3000; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .sure-box { width: 100%; max-width: 350px; background: #1e293b; border: 1px solid #475569; border-radius: 16px; padding: 18px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="lock-screen" class="lock-wrap">
+    <div class="lock-box">
+      <h2>NETROX ADMIN</h2>
+      <p>Enter Admin PIN to open panel</p>
+      <div class="grp">
+        <input type="text" inputmode="numeric" id="admin-pin" placeholder="Enter PIN" autocomplete="off" />
+      </div>
+      <button type="button" id="btn-unlock-pin" class="btn">UNLOCK PANEL</button>
+      <div id="lock-msg" class="muted" style="color:#f87171;margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div id="admin-app">
+    <div class="top-bar">
+      <h1>NETROX ESPORTS • ADMIN</h1>
+      <button type="button" id="btn-lock" class="btn btn-r btn-sm">LOCK</button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="atab active" data-p="matches">MATCHES</button>
+      <button type="button" class="atab" data-p="wallet">WALLET</button>
+      <button type="button" class="atab" data-p="users">USERS</button>
+    </div>
+
+    <div id="p-matches" class="panel active">
+      <div class="card">
+        <h3>Create New Match</h3>
+        <form id="create-match-form">
+          <div class="grid2">
+            <div class="grp"><label>Mode</label><select id="m-mode"><option>FULL MAP</option><option>CS 1V1</option><option>LW 1V1</option><option>FF SQUAD</option><option>CS 1V1 HEAD</option><option>LW HEAD</option><option>BR SURVIVAL</option><option>CS 2V2</option><option>LW 2V2</option><option>SUNDAY SPECIAL</option><option>CS 2V2 HEAD</option><option>CS 4V4</option></select></div>
+            <div class="grp"><label>Type</label><select id="m-submode"><option>SOLO</option><option>DUO</option><option>SQUAD</option></select></div>
+          </div>
+          <div class="grid2">
+            <div class="grp"><label>Match Time (e.g. 08:00 PM)</label><input type="text" id="m-time" placeholder="08:00 PM" required /></div>
+            <div class="grp"><label>Map</label><input type="text" id="m-map" value="BERMUDA" required /></div>
+          </div>
+          <div class="grid2">
+            <div class="grp"><label>Prize Pool (₹)</label><input type="number" id="m-prize" value="100" required /></div>
+            <div class="grp"><label>Per Kill (₹)</label><input type="number" id="m-kill" value="5" required /></div>
+          </div>
+          <div class="grid2">
+            <div class="grp"><label>Entry Fee (₹)</label><input type="number" id="m-fee" value="0" required /></div>
+            <div class="grp"><label>Max Slots</label><input type="number" id="m-slots" value="48" required /></div>
+          </div>
+          <div class="grp"><label>Title (Optional)</label><input type="text" id="m-title" placeholder="Evening Scrim" /></div>
+          <button type="submit" class="btn btn-g">CREATE MATCH</button>
+        </form>
+      </div>
+      <div class="card"><h3>All Matches (Room / Status / Delete)</h3><div id="admin-matches-list"></div></div>
+    </div>
+
+    <div id="p-wallet" class="panel">
+      <div class="card"><h3>Pending Deposits</h3><div id="admin-dep-list"></div></div>
+      <div class="card"><h3>Pending Withdrawals</h3><div id="admin-wd-list"></div></div>
+    </div>
+
+    <div id="p-users" class="panel">
+      <div class="card"><h3>Players List</h3><div id="admin-users-list"></div></div>
+    </div>
+  </div>
+
+  <div id="result-modal" class="res-sheet-modal">
+    <div class="res-top-hdr">
+      <button type="button" id="btn-rm-close" class="res-back-btn">←</button>
+      <div style="font-size:15px;font-weight:900">Match Result</div>
+    </div>
+    <div id="rm-sheet-body" class="res-sheet-inner"></div>
+  </div>
+
+  <div id="confirm-modal" class="sure-bg">
+    <div class="sure-box">
+      <div style="font-size:17px;font-weight:900;color:#fbbf24;margin-bottom:8px">You Sure?</div>
+      <div id="cm-desc" style="font-size:12.5px;color:#cbd5e1;margin-bottom:16px"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button type="button" id="btn-cm-back" class="btn btn-gray">BACK</button>
+        <button type="button" id="btn-cm-continue" class="btn btn-g">SURE</button>
+      </div>
+    </div>
+  </div>
+    <script>
+    window.ADMIN_PIN = "17147714";
+    window.adminMatches = [];
+    window.activeResultMatchId = null;
+    window.pendingResultPayload = null;
+
+    function runAdminUnlock() {
+      var inp = document.getElementById("admin-pin");
+      var msg = document.getElementById("lock-msg");
+      var ls = document.getElementById("lock-screen");
+      var app = document.getElementById("admin-app");
+      var val = inp ? String(inp.value || "").trim() : "";
+      if (val === String(window.ADMIN_PIN)) {
+        if (msg) msg.textContent = "";
+        if (ls) ls.style.display = "none";
+        if (app) app.style.display = "block";
+      } else {
+        if (msg) msg.textContent = "Wrong PIN!";
+      }
+    }
+
+    document.getElementById("btn-unlock-pin").addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      runAdminUnlock();
+    });
+
+    document.getElementById("admin-pin").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runAdminUnlock();
+      }
+    });
+
+    document.getElementById("btn-lock").addEventListener("click", function() {
+      document.getElementById("admin-app").style.display = "none";
+      document.getElementById("lock-screen").style.display = "flex";
+      document.getElementById("admin-pin").value = "";
+    });
+
+    document.querySelectorAll(".atab").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var target = btn.getAttribute("data-p");
+        document.querySelectorAll(".atab").forEach(function(b) { b.classList.toggle("active", b === btn); });
+        document.querySelectorAll(".panel").forEach(function(pl) { pl.classList.toggle("active", pl.id === "p-" + target); });
+      });
+    });
+    </script>
+      <script>
+    function sortByPositionAsc(list) {
+      return (Array.isArray(list) ? list.slice() : []).sort(function(a, b) {
+        var ra = Number(a.rank);
+        var rb = Number(b.rank);
+        if (Number.isNaN(ra) || ra <= 0) ra = 9999;
+        if (Number.isNaN(rb) || rb <= 0) rb = 9999;
+        return ra - rb;
+      });
+    }
+
+    window.renderAdminResultSheet = function(matchId) {
+      var m = (window.adminMatches || []).find(function(x) { return x.id === matchId; });
+      var body = document.getElementById("rm-sheet-body");
+      if (!m || !body) return;
+      window.activeResultMatchId = matchId;
+
+      var existingRes = sortByPositionAsc(Array.isArray(m.matchResults) ? m.matchResults : []);
+      var players = [];
+
+      if (Array.isArray(m.registrations) && m.registrations.length) {
+        m.registrations.forEach(function(r, i) {
+          var found = existingRes.find(function(x) { return x.userId && r.userId && x.userId === r.userId; })
+            || existingRes.find(function(x) { return String(x.name || "").trim().toLowerCase() === String(r.ign || "").trim().toLowerCase(); });
+          players.push({
+            userId: r.userId || "",
+            name: r.ign || ("Player " + (i + 1)),
+            rank: found ? (found.rank || (i + 1)) : (i + 1),
+            kills: found ? (found.kills ?? 0) : 0,
+            winning: found ? (found.winning ?? 0) : 0
+          });
+          if (Array.isArray(r.teammates)) {
+            r.teammates.forEach(function(tm) {
+              var tmFound = existingRes.find(function(x) { return String(x.name || "").trim().toLowerCase() === String(tm.ign || "").trim().toLowerCase(); });
+              players.push({
+                userId: r.userId || "",
+                name: tm.ign || "Teammate",
+                rank: tmFound ? (tmFound.rank || "") : "",
+                kills: tmFound ? (tmFound.kills ?? 0) : 0,
+                winning: tmFound ? (tmFound.winning ?? 0) : 0
+              });
+            });
+          }
+        });
+      } else if (existingRes.length) {
+        existingRes.forEach(function(x, i) {
+          players.push({ userId: x.userId || "", name: x.name || "", rank: x.rank || (i + 1), kills: x.kills ?? 0, winning: x.winning ?? 0 });
+        });
+      }
+
+      if (!players.length) players.push({ userId: "", name: "", rank: 1, kills: 0, winning: 0 });
+      players = sortByPositionAsc(players);
+
+      var rowsHtml = players.map(function(p) {
+        return '<div class="res-edit-row" data-uid="' + (p.userId || "") + '">' +
+          '<input type="number" class="rp-rank" value="' + (p.rank || "") + '" min="1" placeholder="#" />' +
+          '<input type="text" class="rp-name-inp" value="' + (p.name || "") + '" placeholder="Player Name" />' +
+          '<input type="number" class="rp-kills" value="' + (p.kills ?? 0) + '" min="0" />' +
+          '<input type="number" class="rp-win" value="' + (p.winning ?? 0) + '" min="0" />' +
+        '</div>';
+      }).join("");
+
+      body.innerHTML =
+        '<div class="res-info-box">' +
+          '<div style="font-size:16px;font-weight:900">' + (m.mode || "MATCH") + ' | ' + (m.subMode || "SOLO") + ' | #' + (m.matchCode || m.id.slice(-5)) + '</div>' +
+          '<div style="font-size:12px;color:#64748b;font-weight:700;margin-top:4px">' + (m.time || "Scheduled Today") + '</div>' +
+        '</div>' +
+        '<div class="res-stat-grid">' +
+          '<div><div style="font-size:10px;font-weight:800;color:#64748b">PRIZE POOL</div><div style="font-size:17px;font-weight:900;margin-top:3px">₹' + (m.prize || 0) + '</div></div>' +
+          '<div><div style="font-size:10px;font-weight:800;color:#64748b">PER KILL</div><div style="font-size:17px;font-weight:900;margin-top:3px">₹' + (m.perKill || 0) + '</div></div>' +
+          '<div><div style="font-size:10px;font-weight:800;color:#64748b">ENTRY FEE</div><div style="font-size:17px;font-weight:900;margin-top:3px">' + (Number(m.entryFee || 0) === 0 ? "FREE" : "₹" + m.entryFee) + '</div></div>' +
+        '</div>' +
+        '<div class="res-sec-purple">WINNER & FULL RESULT (EDIT POSITION, KILLS & WINNING)</div>' +
+        '<div class="res-sec-blue"><span style="text-align:center">Pos.</span><span>Player Name</span><span style="text-align:center">Kills</span><span style="text-align:center">Winning ₹</span></div>' +
+        '<div id="rm-players-list">' + rowsHtml + '</div>' +
+        '<button type="button" id="btn-rm-confirm" class="btn btn-g" style="margin-top:12px;padding:12px">CONFIRM</button>';
+
+      document.getElementById("btn-rm-confirm").onclick = function() {
+        var rows = [];
+        var totalPayout = 0;
+        document.querySelectorAll("#rm-players-list .res-edit-row").forEach(function(card, idx) {
+          var name = card.querySelector(".rp-name-inp").value.trim();
+          if (!name) return;
+          var rankVal = Number(card.querySelector(".rp-rank").value || (idx + 1));
+          var killsVal = Number(card.querySelector(".rp-kills").value || 0);
+          var winVal = Math.max(0, Number(card.querySelector(".rp-win").value || 0));
+          var uid = card.getAttribute("data-uid") || "";
+          totalPayout += winVal;
+          rows.push({ userId: uid, rank: rankVal, name: name, kills: killsVal, winning: winVal });
+        });
+        rows = sortByPositionAsc(rows);
+        window.pendingResultPayload = { matchId: window.activeResultMatchId, rows: rows };
+        document.getElementById("cm-desc").textContent = "Players: " + rows.length + " | Wallet Winning Credit: ₹" + totalPayout + ". Sure aage badhna hai?";
+        document.getElementById("confirm-modal").style.display = "flex";
+      };
+
+      document.getElementById("result-modal").style.display = "block";
+      window.scrollTo(0, 0);
+    };
+
+    window.openResultModalForMatch = function(matchId) { window.renderAdminResultSheet(matchId); };
+    document.getElementById("btn-rm-close").addEventListener("click", function() { document.getElementById("result-modal").style.display = "none"; });
+    document.getElementById("btn-cm-back").addEventListener("click", function() { document.getElementById("confirm-modal").style.display = "none"; });
+      </script>
+        <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, updateDoc, deleteDoc, doc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({ apiKey: "AIzaSyAf1K9PbzcqUYqtNekYxjj3A5zQMM6dTWo", authDomain: "tnm-esports.firebaseapp.com", projectId: "tnm-esports", storageBucket: "tnm-esports.firebasestorage.app", messagingSenderId: "247988628432", appId: "1:247988628432:web:98733c8a9869264f5ea7d5" });
+    const db = getFirestore(app);
+
+    document.getElementById("create-match-form").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      var code5 = String(Math.floor(10000 + Math.random() * 90000));
+      await addDoc(collection(db, "matches"), {
+        matchCode: code5,
+        mode: document.getElementById("m-mode").value,
+        subMode: document.getElementById("m-submode").value,
+        title: document.getElementById("m-title").value.trim(),
+        time: document.getElementById("m-time").value.trim(),
+        map: document.getElementById("m-map").value.trim() || "BERMUDA",
+        prize: Number(document.getElementById("m-prize").value || 0),
+        perKill: Number(document.getElementById("m-kill").value || 0),
+        entryFee: Number(document.getElementById("m-fee").value || 0),
+        maxSlots: Number(document.getElementById("m-slots").value || 48),
+        status: "UPCOMING", ended: false, roomId: "", roomPass: "",
+        joinedPlayers: [], registrations: [], matchResults: [], createdAt: Date.now()
+      });
+      alert("Match Created! Code: #" + code5);
+      e.target.reset();
+    });
+
+    window.saveMatchRoom = async function(id) {
+      var rid = document.getElementById("rid-" + id)?.value.trim() || "";
+      var rpass = document.getElementById("rpass-" + id)?.value.trim() || "";
+      await updateDoc(doc(db, "matches", id), { roomId: rid, roomPass: rpass });
+      alert("Room ID & Pass Saved!");
+    };
+
+    window.setMatchStatus = async function(id, st) {
+      await updateDoc(doc(db, "matches", id), { status: st, ended: st === "RESULTS" });
+      alert("Status updated: " + st);
+    };
+
+    window.deleteMatchItem = async function(id) {
+      if (!confirm("Delete this match?")) return;
+      await deleteDoc(doc(db, "matches", id));
+    };
+
+    document.getElementById("btn-cm-continue").addEventListener("click", async function() {
+      var payload = window.pendingResultPayload;
+      if (!payload || !payload.matchId) return;
+      var m = (window.adminMatches || []).find(function(x) { return x.id === payload.matchId; });
+      var curMonth = new Date().toISOString().slice(0, 7);
+
+      await updateDoc(doc(db, "matches", payload.matchId), {
+        matchResults: payload.rows,
+        status: "RESULTS",
+        ended: true
+      });
+
+      for (var i = 0; i < payload.rows.length; i++) {
+        var r = payload.rows[i];
+        var winAmt = Number(r.winning || 0);
+        if (winAmt <= 0) continue;
+        var targetUid = r.userId;
+        if (!targetUid && m && Array.isArray(m.registrations)) {
+          var foundReg = m.registrations.find(function(rg) {
+            return String(rg.ign || "").trim().toLowerCase() === String(r.name || "").trim().toLowerCase();
+          });
+          if (foundReg) targetUid = foundReg.userId || "";
+        }
+        if (targetUid) {
+          await updateDoc(doc(db, "users", targetUid), {
+            winningBalance: increment(winAmt),
+            monthlyEarned: increment(winAmt),
+            earnedMonth: curMonth
+          });
+        }
+      }
+
+      window.pendingResultPayload = null;
+      document.getElementById("confirm-modal").style.display = "none";
+      document.getElementById("result-modal").style.display = "none";
+      alert("Result published aur winning amounts wallets mein add ho gaye!");
+    });
+              window.approveDeposit = async function(depId, userId, creditAmt) {
+      await updateDoc(doc(db, "deposits", depId), { status: "approved" });
+      if (userId && Number(creditAmt) > 0) await updateDoc(doc(db, "users", userId), { depositedBalance: increment(Number(creditAmt)) });
+      alert("Deposit Approved (+₹" + creditAmt + ")");
+    };
+
+    window.rejectDeposit = async function(depId) { await updateDoc(doc(db, "deposits", depId), { status: "rejected" }); alert("Deposit Rejected"); };
+    window.approveWithdraw = async function(wdId) { await updateDoc(doc(db, "withdrawals", wdId), { status: "approved" }); alert("Withdrawal Approved"); };
+    window.rejectWithdraw = async function(wdId, userId, amt) {
+      await updateDoc(doc(db, "withdrawals", wdId), { status: "rejected" });
+      if (userId && Number(amt) > 0) await updateDoc(doc(db, "users", userId), { winningBalance: increment(Number(amt)) });
+      alert("Withdrawal Rejected & Refunded ₹" + amt);
+    };
+    window.toggleBanUser = async function(uid, curBan) { await updateDoc(doc(db, "users", uid), { banned: !curBan }); };
+    window.addUserBonus = async function(uid) {
+      var val = Number(prompt("Kitna winning balance add karna hai? (e.g. 50)"));
+      if (!val || Number.isNaN(val)) return;
+      var curMonth = new Date().toISOString().slice(0, 7);
+      await updateDoc(doc(db, "users", uid), { winningBalance: increment(val), monthlyEarned: increment(val), earnedMonth: curMonth });
+      alert("Added ₹" + val);
+    };
+
+    onSnapshot(collection(db, "matches"), function(snap) {
+      var list = [];
+      snap.forEach(function(d) { list.push(Object.assign({ id: d.id }, d.data())); });
+      window.adminMatches = list;
+      document.getElementById("admin-matches-list").innerHTML = list.map(function(m) {
+        return '<div class="item"><div class="row-flex"><b>' + (m.mode || "MATCH") + ' (' + (m.subMode || "") + ') • ' + (m.time || "No Time") + '</b><span class="badge">' + (m.ended ? "RESULTS" : (m.status || "UPCOMING")) + '</span></div>' +
+          '<div class="muted">Prize: ₹' + (m.prize || 0) + ' | Kill: ₹' + (m.perKill || 0) + ' | Fee: ₹' + (m.entryFee || 0) + ' | Joined: ' + ((m.joinedPlayers || []).length) + '</div>' +
+          '<div class="grid2" style="margin-top:8px"><input type="text" class="room-inp" id="rid-' + m.id + '" value="' + (m.roomId || "") + '" placeholder="Room ID" /><input type="text" class="room-inp" id="rpass-' + m.id + '" value="' + (m.roomPass || "") + '" placeholder="Room Pass" /></div>' +
+          '<div class="row-flex" style="margin-top:8px"><button type="button" class="btn btn-sm" onclick="window.saveMatchRoom(\'' + m.id + '\')">SAVE ROOM</button><button type="button" class="btn btn-y btn-sm" onclick="window.setMatchStatus(\'' + m.id + '\',\'ONGOING\')">ONGOING</button><button type="button" class="btn btn-g btn-sm" onclick="window.openResultModalForMatch(\'' + m.id + '\')">RESULTS</button><button type="button" class="btn btn-r btn-sm" onclick="window.deleteMatchItem(\'' + m.id + '\')">DEL</button></div></div>';
+      }).join("") || '<div class="muted">No matches</div>';
+    });
+
+    onSnapshot(collection(db, "deposits"), function(snap) {
+      var arr = []; snap.forEach(function(d) { var x = d.data(); if (x.status === "pending") arr.push(Object.assign({ id: d.id }, x)); });
+      document.getElementById("admin-dep-list").innerHTML = arr.map(function(d) {
+        var cred = Number(d.creditAmount || d.amount || 0);
+        return '<div class="item"><div class="row-flex"><b>' + (d.ign || "Player") + ' (' + (d.playerNo || "") + ')</b><b style="color:#4ade80">Pay ₹' + d.amount + ' → +₹' + cred + '</b></div><div class="muted">UPI: ' + (d.utr || "") + '</div><div class="row-flex" style="margin-top:8px"><button type="button" class="btn btn-g btn-sm" onclick="window.approveDeposit(\'' + d.id + '\',\'' + (d.userId || "") + '\',' + cred + ')">APPROVE</button><button type="button" class="btn btn-r btn-sm" onclick="window.rejectDeposit(\'' + d.id + '\')">REJECT</button></div></div>';
+      }).join("") || '<div class="muted">No pending deposits</div>';
+    });
+
+    onSnapshot(collection(db, "withdrawals"), function(snap) {
+      var arr = []; snap.forEach(function(d) { var x = d.data(); if (x.status === "pending") arr.push(Object.assign({ id: d.id }, x)); });
+      document.getElementById("admin-wd-list").innerHTML = arr.map(function(w) {
+        return '<div class="item"><div class="row-flex"><b>' + (w.ign || "Player") + ' (' + (w.playerNo || "") + ')</b><b style="color:#fbbf24">₹' + w.amount + '</b></div><div class="muted">UPI: ' + (w.upiId || "") + '</div><div class="row-flex" style="margin-top:8px"><button type="button" class="btn btn-g btn-sm" onclick="window.approveWithdraw(\'' + w.id + '\')">PAID / APPROVE</button><button type="button" class="btn btn-r btn-sm" onclick="window.rejectWithdraw(\'' + w.id + '\',\'' + (w.userId || "") + '\',' + Number(w.amount || 0) + ')">REJECT & REFUND</button></div></div>';
+      }).join("") || '<div class="muted">No pending withdrawals</div>';
+    });
+
+    onSnapshot(collection(db, "users"), function(snap) {
+      var arr = []; snap.forEach(function(d) { arr.push(Object.assign({ id: d.id }, d.data())); });
+      document.getElementById("admin-users-list").innerHTML = arr.map(function(u) {
+        var dep = Number(u.depositedBalance ?? u.balance ?? 0), win = Number(u.winningBalance ?? 0);
+        return '<div class="item"><div class="row-flex"><b>' + (u.ign || "Player") + ' (NX-' + (u.playerNo || "0000") + ')</b><span class="badge">' + (u.banned ? "BANNED" : "ACTIVE") + '</span></div><div class="muted">' + (u.email || "") + ' • Dep: ₹' + dep + ' | Win: ₹' + win + '</div><div class="row-flex" style="margin-top:8px"><button type="button" class="btn btn-g btn-sm" onclick="window.addUserBonus(\'' + u.id + '\')">+WIN ₹</button><button type="button" class="btn ' + (u.banned ? "btn-g" : "btn-r") + ' btn-sm" onclick="window.toggleBanUser(\'' + u.id + '\',' + Boolean(u.banned) + ')">' + (u.banned ? "UNBAN" : "BAN") + '</button></div></div>';
+      }).join("") || '<div class="muted">No users</div>';
+    });
+  </script>
+</body>
+</html>
