@@ -1,0 +1,471 @@
+<style id="netrox-deposit-support-styles">
+  .netrox-wrap {
+    max-width: 680px;
+    margin: 14px auto;
+    padding: 0 12px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .netrox-card {
+    background: #111625;
+    color: #f8fafc;
+    border: 1px solid #243049;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  .netrox-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #ffffff;
+  }
+  .netrox-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .netrox-step-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .netrox-amount-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .netrox-amt-btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #192236;
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .netrox-amt-btn.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #ffffff;
+  }
+  .netrox-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #0b0f19;
+    color: #f8fafc;
+    font-size: 14px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .netrox-input:focus {
+    border-color: #3b82f6;
+  }
+  .netrox-warning-banner {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .netrox-btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .netrox-btn-primary {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .netrox-btn-secondary {
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .netrox-btn-success {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #16a34a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .netrox-qr-box {
+    background: #0b0f19;
+    border: 1px dashed #3b82f6;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    margin-top: 12px;
+  }
+  .netrox-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.84);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .netrox-modal-card {
+    background: #111625;
+    color: #f8fafc;
+    border: 1px solid #2b3a55;
+    border-radius: 16px;
+    max-width: 370px;
+    width: 100%;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+</style>
+
+<div class="netrox-wrap" id="netroxDepositFlowSection">
+  <div class="netrox-card">
+    <div class="netrox-title">Add Money To Wallet (UPI)</div>
+    <div class="netrox-sub">
+      Step 1: Upar se amount select karein • Step 2: Apni UPI ID daalein • Step 3: Confirm karke QR &amp; payment complete karein.
+    </div>
+
+    <!-- Step 1: Select Amount From Top -->
+    <span class="netrox-step-label">1. Select Amount (Upar Se Choose Karein)</span>
+    <div class="netrox-amount-grid" id="netroxQuickAmountGrid">
+      <button type="button" class="netrox-amt-btn" data-amt="10">₹10</button>
+      <button type="button" class="netrox-amt-btn" data-amt="20">₹20</button>
+      <button type="button" class="netrox-amt-btn active" data-amt="50">₹50</button>
+      <button type="button" class="netrox-amt-btn" data-amt="100">₹100</button>
+      <button type="button" class="netrox-amt-btn" data-amt="200">₹200</button>
+      <button type="button" class="netrox-amt-btn" data-amt="500">₹500</button>
+    </div>
+
+    <input
+      type="number"
+      id="netroxSelectedAmountInput"
+      class="netrox-input"
+      value="50"
+      min="1"
+      placeholder="Selected / Custom Amount (₹)"
+    />
+
+    <!-- Step 2: Enter UPI ID -->
+    <label for="netroxPayerUpiInput" class="netrox-step-label">2. Enter Your UPI ID</label>
+    <input
+      type="text"
+      id="netroxPayerUpiInput"
+      class="netrox-input"
+      placeholder="Enter your UPI ID (e.g. name@fam / name@upi)"
+      autocomplete="off"
+    />
+
+    <!-- Message when UPI ID is missing -->
+    <div id="netroxMissingUpiNotice" class="netrox-warning-banner" style="display:none;">
+      first add you UPI id
+    </div>
+
+    <!-- Step 3: Confirm & Preview QR -->
+    <div class="netrox-btn-row">
+      <button type="button" id="netroxShowQrBtn" class="netrox-btn-secondary">
+        Show QR
+      </button>
+      <button type="button" id="netroxConfirmUpiBtn" class="netrox-btn-primary">
+        Confirm
+      </button>
+    </div>
+
+    <!-- QR Preview Area -->
+    <div id="netroxInlineQrArea" class="netrox-qr-box" style="display:none;">
+      <div id="netroxQrGateText" style="font-size:13px; font-weight:700; color:#fbbf24; margin-bottom:8px;">
+        first add you UPI id
+      </div>
+      <div id="netroxQrContent" style="display:none;">
+        <img
+          id="netroxInlineQrImg"
+          src=""
+          alt="NETROX Payment QR"
+          style="width:164px; height:164px; object-fit:contain; background:#ffffff; padding:6px; border-radius:10px; margin:0 auto 8px; display:block;"
+        />
+        <div style="font-size:13px; color:#e2e8f0; margin-bottom:4px;">
+          Merchant UPI: <b>7906837332@fam</b>
+        </div>
+        <div id="netroxInlineMeta" style="font-size:12px; color:#94a3b8;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="netroxDonePaymentModal" class="netrox-modal-backdrop">
+  <div class="netrox-modal-card">
+    <h3 style="margin:0 0 6px; font-size:19px; color:#ffffff;">Done Your Payment</h3>
+    <p id="netroxModalStatusText" style="margin:0 0 12px; font-size:13px; color:#cbd5e1; line-height:1.45;">
+      UPI ID confirm ho gayi hai. QR ya UPI ID par payment karke <b>I Have Paid</b> dabayein.
+    </p>
+
+    <div id="netroxModalUpiRequiredBox" class="netrox-warning-banner" style="display:none;">
+      first add you UPI id
+    </div>
+
+    <div id="netroxModalQrBlock">
+      <img
+        id="netroxModalQrImg"
+        src=""
+        alt="Payment QR"
+        style="width:168px; height:168px; object-fit:contain; background:#ffffff; padding:6px; border-radius:10px; margin:0 auto 10px; display:block;"
+      />
+      <div style="font-size:13px; background:#192236; padding:8px 10px; border-radius:8px; margin-bottom:10px; word-break:break-all;">
+        Pay To UPI: <b>7906837332@fam</b>
+      </div>
+      <div id="netroxModalSummary" style="font-size:12px; color:#94a3b8; margin-bottom:14px;"></div>
+    </div>
+
+    <div class="netrox-btn-row">
+      <button type="button" id="netroxCloseModalBtn" class="netrox-btn-secondary" style="flex:1;">
+        Cancel
+      </button>
+      <button type="button" id="netroxFinalPaidBtn" class="netrox-btn-success">
+        I Have Paid
+      </button>
+    </div>
+
+    <p style="margin:12px 0 0; font-size:11px; color:#fbbf24; line-height:1.4;">
+      Note: Payment karne ke baad submit karein; verify hone ke baad paisa 24 hours ke andar wallet mein add hoga.
+    </p>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    try {
+      const MERCHANT_UPI = "7906837332@fam";
+      let selectedPaymentData = null;
+      let isSubmittingFinalPaid = false;
+
+      const amountGrid = document.getElementById("netroxQuickAmountGrid");
+      const amountInput = document.getElementById("netroxSelectedAmountInput");
+      const upiInput = document.getElementById("netroxPayerUpiInput");
+      const missingUpiNotice = document.getElementById("netroxMissingUpiNotice");
+      const showQrBtn = document.getElementById("netroxShowQrBtn");
+      const confirmUpiBtn = document.getElementById("netroxConfirmUpiBtn");
+
+      const inlineQrArea = document.getElementById("netroxInlineQrArea");
+      const qrGateText = document.getElementById("netroxQrGateText");
+      const qrContent = document.getElementById("netroxQrContent");
+      const inlineQrImg = document.getElementById("netroxInlineQrImg");
+      const inlineMeta = document.getElementById("netroxInlineMeta");
+
+      const modal = document.getElementById("netroxDonePaymentModal");
+      const modalUpiRequiredBox = document.getElementById("netroxModalUpiRequiredBox");
+      const modalQrBlock = document.getElementById("netroxModalQrBlock");
+      const modalQrImg = document.getElementById("netroxModalQrImg");
+      const modalSummary = document.getElementById("netroxModalSummary");
+      const closeModalBtn = document.getElementById("netroxCloseModalBtn");
+      const finalPaidBtn = document.getElementById("netroxFinalPaidBtn");
+
+      function getPageQrSource() {
+        const qrEl = document.querySelector('img[alt*="QR"], img[id*="qr"], img[class*="qr"]');
+        return qrEl ? qrEl.getAttribute("src") || "" : "";
+      }
+
+      function hasValidUpiId(val) {
+        return typeof val === "string" && val.trim().length >= 4 && val.trim().includes("@");
+      }
+
+      if (amountGrid && amountInput) {
+        amountGrid.addEventListener("click", (e) => {
+          const btn = e.target.closest(".netrox-amt-btn");
+          if (!btn) return;
+          amountGrid.querySelectorAll(".netrox-amt-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          amountInput.value = btn.getAttribute("data-amt") || "";
+        });
+      }
+
+      function renderQrGateOrQr(targetMode) {
+        const amt = amountInput ? amountInput.value.trim() : "";
+        const upi = upiInput ? upiInput.value.trim() : "";
+
+        if (!amt || Number(amt) <= 0) {
+          if (amountInput) amountInput.focus();
+          return;
+        }
+
+        if (!hasValidUpiId(upi)) {
+          if (missingUpiNotice) {
+            missingUpiNotice.textContent = "first add you UPI id";
+            missingUpiNotice.style.display = "block";
+          }
+          if (inlineQrArea) {
+            inlineQrArea.style.display = "block";
+          }
+          if (qrGateText) {
+            qrGateText.textContent = "first add you UPI id";
+            qrGateText.style.display = "block";
+          }
+          if (qrContent) {
+            qrContent.style.display = "none";
+          }
+          if (targetMode === "modal" && modal) {
+            if (modalUpiRequiredBox) {
+              modalUpiRequiredBox.textContent = "first add you UPI id";
+              modalUpiRequiredBox.style.display = "block";
+            }
+            if (modalQrBlock) {
+              modalQrBlock.style.display = "none";
+            }
+            modal.style.display = "flex";
+          }
+          return false;
+        }
+
+        if (missingUpiNotice) missingUpiNotice.style.display = "none";
+        if (qrGateText) qrGateText.style.display = "none";
+
+        const qrSrc = getPageQrSource();
+        if (inlineQrArea) inlineQrArea.style.display = "block";
+        if (qrContent) qrContent.style.display = "block";
+        if (inlineQrImg) {
+          inlineQrImg.src = qrSrc;
+          inlineQrImg.style.display = qrSrc ? "block" : "none";
+        }
+        if (inlineMeta) {
+          inlineMeta.textContent = `Amount: ₹${amt}  |  Your UPI: ${upi}  |  To: ${MERCHANT_UPI}`;
+        }
+
+        if (targetMode === "modal" && modal) {
+          selectedPaymentData = {
+            amount: amt,
+            payerUpi: upi,
+            merchantUpi: MERCHANT_UPI,
+            time: new Date().toISOString(),
+          };
+
+          if (modalUpiRequiredBox) modalUpiRequiredBox.style.display = "none";
+          if (modalQrBlock) modalQrBlock.style.display = "block";
+          if (modalQrImg) {
+            modalQrImg.src = qrSrc;
+            modalQrImg.style.display = qrSrc ? "block" : "none";
+          }
+          if (modalSummary) {
+            modalSummary.textContent = `Amount: ₹${amt}  |  Your UPI: ${upi}`;
+          }
+          modal.style.display = "flex";
+        }
+
+        return true;
+      }
+
+      if (showQrBtn) {
+        showQrBtn.addEventListener("click", () => renderQrGateOrQr("inline"));
+      }
+
+      if (confirmUpiBtn) {
+        confirmUpiBtn.addEventListener("click", () => renderQrGateOrQr("modal"));
+      }
+
+      if (closeModalBtn && modal) {
+        closeModalBtn.addEventListener("click", () => {
+          modal.style.display = "none";
+        });
+      }
+
+      if (finalPaidBtn) {
+        finalPaidBtn.addEventListener("click", async () => {
+          if (isSubmittingFinalPaid) return;
+          if (!hasValidUpiId(upiInput ? upiInput.value : "")) {
+            if (modalUpiRequiredBox) {
+              modalUpiRequiredBox.textContent = "first add you UPI id";
+              modalUpiRequiredBox.style.display = "block";
+            }
+            return;
+          }
+
+          isSubmittingFinalPaid = true;
+          finalPaidBtn.disabled = true;
+
+          try {
+            const payload = selectedPaymentData || {
+              amount: amountInput ? amountInput.value.trim() : "",
+              payerUpi: upiInput ? upiInput.value.trim() : "",
+              merchantUpi: MERCHANT_UPI,
+              time: new Date().toISOString(),
+            };
+
+            if (modal) modal.style.display = "none";
+
+            if (typeof window.onNetroxDepositSubmit === "function") {
+              await window.onNetroxDepositSubmit(payload);
+            }
+
+            alert(
+              "Done Your Payment request submitted. Verify hone ke baad paisa 24 hours ke andar wallet mein add hoga."
+            );
+          } catch (err) {
+            console.error("Final payment submit error:", err);
+          } finally {
+            isSubmittingFinalPaid = false;
+            finalPaidBtn.disabled = false;
+          }
+          <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    try {
+      const NETROX_TELEGRAM_GROUP = "https://t.me/+sqznsbqR2_03Y2Q1";
+
+      // 1. Purana Proof / Support Report box hide karega
+      document.querySelectorAll("div, section, form").forEach((el) => {
+        try {
+          const txt = (el.innerText || "").trim();
+          if (
+            txt.includes("Proof / Support Report") &&
+            txt.includes("SUBMIT PROOF / REPORT") &&
+            el.children.length <= 6
+          ) {
+            el.style.display = "none";
+          }
+        } catch (_) {}
+      });
+
+      // 2. Customer Support banner click karte hi direct Telegram private group kholega
+      const bannerEl =
+        document.getElementById("telegramSupportBanner") ||
+        document.querySelector('img[src*="CUSTOMER"], img[alt*="SUPPORT"], img[alt*="Customer"]')?.closest("a, button, div") ||
+        Array.from(document.querySelectorAll("a, button, div")).find((el) =>
+          (el.innerText || "").toUpperCase().includes("BEST CUSTOMER SUPPORT") && el.children.length <= 5
+        );
+
+      if (bannerEl) {
+        bannerEl.style.cursor = "pointer";
+        bannerEl.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.open(NETROX_TELEGRAM_GROUP, "_blank", "noopener,noreferrer");
+        });
+      }
+    } catch (err) {
+      console.error("Part 4 support/banner error:", err);
+    }
+  });
+</script>
